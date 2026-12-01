@@ -150,7 +150,7 @@ export async function POST(request: Request): Promise<Response> {
           const text = chunk.text;
           if (text) {
             controller.enqueue(
-              encoder.encode(`data: ${JSON.stringify({ type: 'chunk', text })}\n\n`)
+              encoder.encode(`data: ${JSON.stringify({ type: 'delta', text })}\n\n`)
             );
           }
         }

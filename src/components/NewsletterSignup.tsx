@@ -1,9 +1,6 @@
-import React, { useEffect, useState } from 'react';
-import { doc, getDoc, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
+import React, { useState } from 'react';
 import { AlertCircle, ArrowUpRight, CheckCircle2 } from 'lucide-react';
-import { useFirebase } from '../context/FirebaseContext';
 import { useLanguage } from '../context/LanguageContext';
-import { db, handleFirestoreError, OperationType } from '../lib/firebase';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -13,55 +10,12 @@ interface SubscriptionFeedback {
 }
 
 export function NewsletterSignup() {
-  const { user, authReady } = useFirebase();
   const { copy, isRtl } = useLanguage();
 
   const [email, setEmail] = useState('');
-  const [hasTyped, setHasTyped] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<SubscriptionFeedback | null>(null);
   const [subscribedEmail, setSubscribedEmail] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!authReady || !user || !user.emailVerified) {
-      return;
-    }
-
-    if (!hasTyped && user.email) {
-      setEmail((prev) => prev || user.email || '');
-    }
-
-    let cancelled = false;
-    const subPath = `newsletterSubscriptions/${user.uid}`;
-    const subRef = doc(db, 'newsletterSubscriptions', user.uid);
-
-    void (async () => {
-      try {
-        const snap = await getDoc(subRef);
-        if (cancelled) return;
-        if (snap.exists()) {
-          const data = snap.data();
-          if (data.status === 'subscribed' && typeof data.email === 'string') {
-            setSubscribedEmail(data.email);
-            if (!hasTyped) {
-              setEmail(data.email);
-            }
-          }
-        }
-      } catch (error) {
-        if (cancelled) return;
-        try {
-          handleFirestoreError(error, OperationType.GET, subPath);
-        } catch (wrapped) {
-          console.error('Unable to load newsletter preference:', wrapped);
-        }
-      }
-    })();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [authReady, user, hasTyped]);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -89,38 +43,11 @@ export function NewsletterSignup() {
         throw new Error(apiData.error || 'Unable to subscribe right now. Please try again.');
       }
 
-      if (user && user.emailVerified) {
-        const subPath = `newsletterSubscriptions/${user.uid}`;
-        const subRef = doc(db, 'newsletterSubscriptions', user.uid);
-        try {
-          const existingSnap = await getDoc(subRef);
-          if (!existingSnap.exists()) {
-            await setDoc(subRef, {
-              ownerId: user.uid,
-              email: cleanEmail.slice(0, 180),
-              status: 'subscribed',
-              createdAt: serverTimestamp(),
-              updatedAt: serverTimestamp(),
-            });
-          } else {
-            await updateDoc(subRef, {
-              email: cleanEmail.slice(0, 180),
-              status: 'subscribed',
-              updatedAt: serverTimestamp(),
-            });
-          }
-        } catch (fsError) {
-          handleFirestoreError(fsError, OperationType.WRITE, subPath);
-        }
-      }
-
       setSubscribedEmail(cleanEmail);
       const refId = String(apiData.referenceId || 'confirmed');
       setFeedback({
         type: 'success',
-        message: user?.emailVerified
-          ? copy.newsletter.successSignedIn(cleanEmail, refId)
-          : copy.newsletter.successGuest(cleanEmail, refId),
+        message: copy.newsletter.successGuest(cleanEmail, refId),
       });
     } catch (error: unknown) {
       setFeedback({
@@ -165,10 +92,7 @@ export function NewsletterSignup() {
               maxLength={180}
               dir="ltr"
               value={email}
-              onChange={(e) => {
-                setHasTyped(true);
-                setEmail(e.target.value);
-              }}
+              onChange={(e) => setEmail(e.target.value)}
               placeholder={copy.newsletter.emailPlaceholder}
               aria-describedby="footer-newsletter-note"
               className="min-h-[44px] w-full rounded-lg border border-white/15 bg-[#050811] px-4 py-2.5 text-sm text-white placeholder:text-slate-500 transition-colors focus:border-blue-400 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400"

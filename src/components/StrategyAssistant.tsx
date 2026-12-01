@@ -1,16 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  addDoc,
-  collection,
-  doc,
-  limit,
-  onSnapshot,
-  query,
-  serverTimestamp,
-  updateDoc,
-  where,
-} from 'firebase/firestore';
-import {
   ArrowUp,
   Bot,
   Brain,
@@ -19,9 +8,7 @@ import {
   User as UserIcon,
   Zap,
 } from 'lucide-react';
-import { useFirebase } from '../context/FirebaseContext';
 import { useLanguage } from '../context/LanguageContext';
-import { db, handleFirestoreError, OperationType } from '../lib/firebase';
 import { ScrollReveal } from './ScrollReveal';
 
 export type ReasoningMode = 'fast' | 'deep';
@@ -33,24 +20,15 @@ export interface ChatTurn {
   model?: string;
 }
 
-interface StoredSession {
-  id: string;
-  title: string;
-  mode: ReasoningMode;
-}
-
 interface StrategyAssistantProps {
   externalPrompt?: { text: string; serviceContext?: string; nonce: number } | null;
   onApplyToEnquiry: (summary: string) => void;
-  onOpenLogin: () => void;
 }
 
 export function StrategyAssistant({
   externalPrompt,
   onApplyToEnquiry,
-  onOpenLogin,
 }: StrategyAssistantProps) {
-  const { user, authReady } = useFirebase();
   const { language, isRtl, copy } = useLanguage();
   const [mode, setMode] = useState<ReasoningMode>('deep');
   const [messages, setMessages] = useState<ChatTurn[]>([
@@ -65,10 +43,6 @@ export function StrategyAssistant({
   const [isStreaming, setIsStreaming] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [serviceContext, setServiceContext] = useState<string | undefined>(undefined);
-
-  const [sessions, setSessions] = useState<StoredSession[]>([]);
-  const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
-  const [loadingSession, setLoadingSession] = useState(false);
 
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
 
@@ -89,7 +63,12 @@ export function StrategyAssistant({
       }
       return prev;
     });
-  }, [language, copy.assistant.welcomeMessage, copy.assistant.newThreadMessage, copy.assistant.headerTitle]);
+  }, [
+    language,
+    copy.assistant.welcomeMessage,
+    copy.assistant.newThreadMessage,
+    copy.assistant.headerTitle,
+  ]);
 
   useEffect(() => {
     const el = scrollContainerRef.current;
@@ -99,97 +78,6 @@ export function StrategyAssistant({
   }, [messages, isStreaming]);
 
   useEffect(() => {
-    if (!authReady || !user || !user.emailVerified) {
-      setSessions([]);
-      return;
-    }
-
-    const q = query(
-      collection(db, 'chatSessions'),
-      where('ownerId', '==', user.uid),
-      limit(20)
-    );
-
-    const unsubscribe = onSnapshot(
-      q,
-      (snapshot) => {
-        const list: StoredSession[] = snapshot.docs
-          .map((d) => ({
-            id: d.id,
-            title: String(d.data().title || 'Strategy Consultation'),
-            mode: (d.data().mode === 'fast' ? 'fast' : 'deep') as ReasoningMode,
-            updatedAtMs: d.data().updatedAt?.toMillis?.() ?? 0,
-          }))
-          .sort((a, b) => b.updatedAtMs - a.updatedAtMs)
-          .slice(0, 8)
-          .map(({ id, title, mode: sessionMode }) => ({
-            id,
-            title,
-            mode: sessionMode,
-          }));
-        setSessions(list);
-      },
-      (error) => {
-        try {
-          handleFirestoreError(error, OperationType.LIST, 'chatSessions');
-        } catch (err) {
-          console.error(err);
-        }
-      }
-    );
-
-    return () => unsubscribe();
-  }, [authReady, user]);
-
-  useEffect(() => {
-    if (!authReady || !user || !user.emailVerified || !activeSessionId) {
-      return;
-    }
-
-    setLoadingSession(true);
-    const messagesPath = `chatSessions/${activeSessionId}/messages`;
-    const q = query(
-      collection(db, 'chatSessions', activeSessionId, 'messages'),
-      where('ownerId', '==', user.uid)
-    );
-
-    const unsubscribe = onSnapshot(
-      q,
-      (snapshot) => {
-        if (!snapshot.empty) {
-          const loaded: ChatTurn[] = snapshot.docs
-            .map((d) => ({
-              id: d.id,
-              role: (d.data().role === 'user' ? 'user' : 'assistant') as 'user' | 'assistant',
-              content: String(d.data().content || ''),
-              model: String(d.data().model || ''),
-              createdAtMs: d.data().createdAt?.toMillis?.() ?? 0,
-            }))
-            .sort((a, b) => a.createdAtMs - b.createdAtMs)
-            .map(({ id, role, content, model: turnModel }) => ({
-              id,
-              role,
-              content,
-              model: turnModel,
-            }));
-          setMessages(loaded);
-        }
-        setLoadingSession(false);
-      },
-      (error) => {
-        setLoadingSession(false);
-        try {
-          handleFirestoreError(error, OperationType.LIST, messagesPath);
-        } catch (err) {
-          setErrorMsg(err instanceof Error ? err.message : 'Unable to load saved chat history.');
-        }
-      }
-    );
-
-    return () => unsubscribe();
-  }, [authReady, user, activeSessionId]);
-
-  useEffect(() => {
     if (externalPrompt && externalPrompt.text) {
       setServiceContext(externalPrompt.serviceContext);
       setInput(externalPrompt.text);
@@ -197,7 +85,6 @@ export function StrategyAssistant({
   }, [externalPrompt]);
 
   const startNewThread = () => {
-    setActiveSessionId(null);
     setErrorMsg(null);
     setServiceContext(undefined);
     setMessages([
@@ -208,49 +95,6 @@ export function StrategyAssistant({
         model: copy.assistant.headerTitle,
       },
     ]);
-  };
-
-  const persistMessage = async (
-    sessionId: string,
-    role: 'user' | 'assistant',
-    content: string,
-    modelName: string
-  ) => {
-    if (!user || !user.emailVerified) return;
-    const messagesPath = `chatSessions/${sessionId}/messages`;
-    try {
-      await addDoc(collection(db, 'chatSessions', sessionId, 'messages'), {
-        ownerId: user.uid,
-        role,
-        content: content.slice(0, 12000),
-        model: modelName.slice(0, 80),
-        createdAt: serverTimestamp(),
-      });
-      await updateDoc(doc(db, 'chatSessions', sessionId), {
-        mode,
-        updatedAt: serverTimestamp(),
-      });
-    } catch (error) {
-      handleFirestoreError(error, OperationType.WRITE, messagesPath);
-    }
-  };
-
-  const ensureSession = async (firstUserText: string): Promise<string | null> => {
-    if (!user || !user.emailVerified) return null;
-    if (activeSessionId) return activeSessionId;
-    try {
-      const docRef = await addDoc(collection(db, 'chatSessions'), {
-        ownerId: user.uid,
-        title: firstUserText.trim().slice(0, 80) || 'Strategy Consultation',
-        mode,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-      });
-      setActiveSessionId(docRef.id);
-      return docRef.id;
-    } catch (error) {
-      handleFirestoreError(error, OperationType.CREATE, 'chatSessions');
-    }
   };
 
   const sendMessage = async (overrideText?: string) => {
@@ -274,18 +118,6 @@ export function StrategyAssistant({
       { id: assistantTurnId, role: 'assistant', content: '', model: selectedModel },
     ]);
     setIsStreaming(true);
-
-    let sessionId: string | null = activeSessionId;
-    if (user && user.emailVerified) {
-      try {
-        sessionId = await ensureSession(trimmed);
-        if (sessionId) {
-          await persistMessage(sessionId, 'user', trimmed, 'user');
-        }
-      } catch (err) {
-        console.error('Session persistence skipped:', err);
-      }
-    }
 
     try {
       const response = await fetch('/api/chat', {
@@ -344,14 +176,6 @@ export function StrategyAssistant({
           } else if (payload.type === 'error') {
             throw new Error(payload.error || 'Assistant streaming error.');
           }
-        }
-      }
-
-      if (sessionId && fullReply.trim()) {
-        try {
-          await persistMessage(sessionId, 'assistant', fullReply.trim(), resolvedModel);
-        } catch (err) {
-          console.error('Assistant message persistence failed:', err);
         }
       }
     } catch (error: unknown) {
@@ -434,126 +258,76 @@ export function StrategyAssistant({
             </div>
 
             <div className="mt-8 border-t border-white/10 pt-6">
-              {user ? (
-                <div>
-                  <div className="flex items-center justify-between">
-                    <p className="text-xs font-semibold tracking-wider text-slate-400 uppercase">
-                      {copy.assistant.savedThreadsLabel}
-                    </p>
-                    <button
-                      type="button"
-                      onClick={startNewThread}
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-300 hover:text-blue-200"
-                    >
-                      <MessageSquarePlus className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>{copy.assistant.newThread}</span>
-                    </button>
-                  </div>
-                  {sessions.length > 0 ? (
-                    <div className="mt-3 flex flex-col gap-2">
-                      {sessions.slice(0, 4).map((s) => (
-                        <button
-                          key={s.id}
-                          type="button"
-                          onClick={() => {
-                            setMode(s.mode);
-                            setActiveSessionId(s.id);
-                          }}
-                          className={`truncate rounded-lg border px-3 py-2 text-start text-xs transition-colors ${
-                            activeSessionId === s.id
-                              ? 'border-blue-400 bg-blue-500/20 text-white'
-                              : 'border-white/10 bg-white/[0.03] text-slate-300 hover:bg-white/[0.06]'
-                          }`}
-                        >
-                          {s.title}
-                        </button>
-                      ))}
-                    </div>
-                  ) : (
-                    <p className="mt-2 text-xs text-slate-400">
-                      {copy.assistant.savedAutoNote}
-                    </p>
-                  )}
-                </div>
-              ) : (
-                <div className="flex items-center justify-between gap-4 rounded-xl border border-white/10 bg-white/[0.03] p-4">
-                  <p className="text-xs leading-relaxed text-slate-300">
-                    {copy.assistant.guestLoginNote}
-                  </p>
-                  <button
-                    type="button"
-                    onClick={onOpenLogin}
-                    className="shrink-0 whitespace-nowrap rounded-lg bg-gradient-to-r from-amber-400 to-amber-500 px-3.5 py-2 text-xs font-bold text-slate-950 transition-all hover:brightness-105"
-                  >
-                    {copy.assistant.clientLogin}
-                  </button>
-                </div>
-              )}
+              <button
+                type="button"
+                onClick={startNewThread}
+                className="inline-flex items-center gap-2 rounded-lg border border-white/15 bg-white/[0.04] px-4 py-2.5 text-xs font-semibold text-slate-200 transition-colors hover:border-[#35c2ee]/50 hover:text-white"
+              >
+                <MessageSquarePlus className="h-3.5 w-3.5 text-[#35c2ee]" aria-hidden="true" />
+                <span>{copy.assistant.newThread}</span>
+              </button>
             </div>
           </ScrollReveal>
 
           <ScrollReveal delayMs={130} distancePx={26}>
             <div className="ang-card flex h-[560px] flex-col overflow-hidden rounded-2xl shadow-[0_24px_60px_rgba(3,6,15,0.6)]">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-[#070c1b]/90 px-5 py-4">
-              <div className="flex items-center gap-2.5">
-                <Bot className="h-5 w-5 text-blue-400" aria-hidden="true" />
-                <div>
-                  <p className="font-display text-sm font-bold text-white">
-                    {copy.assistant.headerTitle}
-                  </p>
-                  <p className="text-xs text-slate-400">
-                    {mode === 'deep'
-                      ? copy.assistant.deepModeSubtitle
-                      : copy.assistant.fastModeSubtitle}
-                  </p>
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-[#070c1b]/90 px-5 py-4">
+                <div className="flex items-center gap-2.5">
+                  <Bot className="h-5 w-5 text-blue-400" aria-hidden="true" />
+                  <div>
+                    <p className="font-display text-sm font-bold text-white">
+                      {copy.assistant.headerTitle}
+                    </p>
+                    <p className="text-xs text-slate-400">
+                      {mode === 'deep'
+                        ? copy.assistant.deepModeSubtitle
+                        : copy.assistant.fastModeSubtitle}
+                    </p>
+                  </div>
+                </div>
+
+                <div
+                  className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-[#080d1b] p-1"
+                  role="tablist"
+                  aria-label={copy.assistant.modeAria}
+                >
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={mode === 'fast'}
+                    onClick={() => setMode('fast')}
+                    className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
+                      mode === 'fast'
+                        ? 'bg-blue-600 text-white'
+                        : 'text-slate-300 hover:text-white'
+                    }`}
+                  >
+                    <Zap className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{copy.assistant.fastBriefLabel}</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={mode === 'deep'}
+                    onClick={() => setMode('deep')}
+                    className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
+                      mode === 'deep'
+                        ? 'bg-blue-600 text-white'
+                        : 'text-slate-300 hover:text-white'
+                    }`}
+                  >
+                    <Brain className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{copy.assistant.deepStrategyLabel}</span>
+                  </button>
                 </div>
               </div>
 
               <div
-                className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-[#080d1b] p-1"
-                role="tablist"
-                aria-label={copy.assistant.modeAria}
+                ref={scrollContainerRef}
+                className="flex-1 space-y-4 overflow-y-auto px-5 py-5"
+                aria-live="polite"
               >
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={mode === 'fast'}
-                  onClick={() => setMode('fast')}
-                  className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
-                    mode === 'fast'
-                      ? 'bg-blue-600 text-white'
-                      : 'text-slate-300 hover:text-white'
-                  }`}
-                >
-                  <Zap className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{copy.assistant.fastBriefLabel}</span>
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={mode === 'deep'}
-                  onClick={() => setMode('deep')}
-                  className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
-                    mode === 'deep'
-                      ? 'bg-blue-600 text-white'
-                      : 'text-slate-300 hover:text-white'
-                  }`}
-                >
-                  <Brain className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{copy.assistant.deepStrategyLabel}</span>
-                </button>
-              </div>
-            </div>
-
-            <div
-              ref={scrollContainerRef}
-              className="flex-1 space-y-4 overflow-y-auto px-5 py-5"
-              aria-live="polite"
-            >
-              {loadingSession ? (
-                <p className="text-xs text-slate-400">{copy.assistant.loadingConversation}</p>
-              ) : (
-                messages.map((turn) => (
+                {messages.map((turn) => (
                   <div
                     key={turn.id}
                     className={`flex gap-3 ${
@@ -593,58 +367,57 @@ export function StrategyAssistant({
                       </div>
                     )}
                   </div>
-                ))
-              )}
+                ))}
 
-              {errorMsg && (
-                <div className="rounded-xl border border-red-400/30 bg-red-950/40 px-4 py-3 text-xs text-red-200">
-                  {errorMsg}
+                {errorMsg && (
+                  <div className="rounded-xl border border-red-400/30 bg-red-950/40 px-4 py-3 text-xs text-red-200">
+                    {errorMsg}
+                  </div>
+                )}
+              </div>
+
+              {latestAssistantReply && (
+                <div className="flex items-center justify-between border-t border-white/10 bg-[#0b1328] px-5 py-2.5 text-xs">
+                  <span className="truncate text-slate-400">
+                    {copy.assistant.copyPromptLabel}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onApplyToEnquiry(latestAssistantReply.content.slice(0, 900))
+                    }
+                    className="shrink-0 whitespace-nowrap font-semibold text-blue-300 hover:text-blue-200"
+                  >
+                    {copy.assistant.copyToBrief}
+                  </button>
                 </div>
               )}
-            </div>
 
-            {latestAssistantReply && (
-              <div className="flex items-center justify-between border-t border-white/10 bg-[#0b1328] px-5 py-2.5 text-xs">
-                <span className="truncate text-slate-400">
-                  {copy.assistant.copyPromptLabel}
-                </span>
-                <button
-                  type="button"
-                  onClick={() =>
-                    onApplyToEnquiry(latestAssistantReply.content.slice(0, 900))
-                  }
-                  className="shrink-0 whitespace-nowrap font-semibold text-blue-300 hover:text-blue-200"
-                >
-                  {copy.assistant.copyToBrief}
-                </button>
-              </div>
-            )}
-
-            <form
-              onSubmit={handleSubmit}
-              className="flex items-center gap-3 border-t border-white/10 bg-[#080d1b] p-4"
-            >
-              <label htmlFor="strategy-chat-input" className="sr-only">
-                {copy.assistant.inputAria}
-              </label>
-              <input
-                id="strategy-chat-input"
-                type="text"
-                maxLength={4000}
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                placeholder={copy.assistant.inputPlaceholder}
-                className="min-h-[44px] flex-1 rounded-lg border border-white/15 bg-[#0e172f] px-4 py-2.5 text-sm text-white placeholder-slate-400 outline-none transition-colors focus:border-blue-500"
-              />
-              <button
-                type="submit"
-                disabled={isStreaming || !input.trim()}
-                className="inline-flex min-h-[44px] shrink-0 items-center gap-2 whitespace-nowrap rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
+              <form
+                onSubmit={handleSubmit}
+                className="flex items-center gap-3 border-t border-white/10 bg-[#080d1b] p-4"
               >
-                <Send className={`h-4 w-4 ${isRtl ? '-scale-x-100' : ''}`} aria-hidden="true" />
-                <span>{copy.assistant.send}</span>
-              </button>
-            </form>
+                <label htmlFor="strategy-chat-input" className="sr-only">
+                  {copy.assistant.inputAria}
+                </label>
+                <input
+                  id="strategy-chat-input"
+                  type="text"
+                  maxLength={4000}
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  placeholder={copy.assistant.inputPlaceholder}
+                  className="min-h-[44px] flex-1 rounded-lg border border-white/15 bg-[#0e172f] px-4 py-2.5 text-sm text-white placeholder-slate-400 outline-none transition-colors focus:border-blue-500"
+                />
+                <button
+                  type="submit"
+                  disabled={isStreaming || !input.trim()}
+                  className="inline-flex min-h-[44px] shrink-0 items-center gap-2 whitespace-nowrap rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  <Send className={`h-4 w-4 ${isRtl ? '-scale-x-100' : ''}`} aria-hidden="true" />
+                  <span>{copy.assistant.send}</span>
+                </button>
+              </form>
             </div>
           </ScrollReveal>
         </div>

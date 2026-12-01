@@ -1,6 +1,5 @@
 import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { ErrorBoundary } from './components/ErrorBoundary';
-import { FirebaseProvider } from './context/FirebaseContext';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import { ScrollProgressBar } from './components/ScrollProgressBar';
 import { Navbar } from './components/Navbar';
@@ -23,18 +22,11 @@ const AgencyShowcasePage = lazy(() =>
   }))
 );
 
-const ClientLoginModal = lazy(() =>
-  import('./components/ClientLoginModal').then((m) => ({
-    default: m.ClientLoginModal,
-  }))
-);
-
 type ActivePage = 'cosmic' | 'agency';
 
 const AGENCY_SECTION_IDS = new Set([
   'agency',
   'agency-top',
-  'client-dashboard',
   'services',
   'about',
   'work',
@@ -63,7 +55,6 @@ function AgencyExperience() {
   });
   const [selectedService, setSelectedService] = useState<ServiceOption | ''>('');
   const [prefilledDetails, setPrefilledDetails] = useState<string>('');
-  const [loginModalOpen, setLoginModalOpen] = useState(false);
   const [assistantPrompt, setAssistantPrompt] = useState<{
     text: string;
     serviceContext?: string;
@@ -79,7 +70,6 @@ function AgencyExperience() {
     return false;
   }, []);
 
-  // Sync browser back/forward hash navigation
   useEffect(() => {
     const handleHashChange = () => {
       const hash = window.location.hash.replace(/^#/, '');
@@ -104,7 +94,6 @@ function AgencyExperience() {
     return () => window.removeEventListener('hashchange', handleHashChange);
   }, []);
 
-  // Complete deferred section scroll right after lazy-loaded target page mounts
   useEffect(() => {
     if (!pendingSectionId) return;
     let attempts = 0;
@@ -225,7 +214,6 @@ function AgencyExperience() {
         activePage === 'agency' ? 'bg-[#030508]' : 'bg-[#02050d]'
       } text-slate-100`}
     >
-      {/* Mount the 5-Act 3D WebGL Particle Engine only on Page 1 for zero overhead on Page 2 */}
       {activePage === 'cosmic' && (
         <Suspense fallback={null}>
           <CosmicParticleCanvas />
@@ -238,34 +226,24 @@ function AgencyExperience() {
           activePage={activePage}
           onSelectPage={handleSelectPage}
           onNavigateSection={handleNavigateSection}
-          onOpenLogin={() => setLoginModalOpen(true)}
-          onPortalClick={() => navigateToAgency('client-dashboard')}
+          onStartProject={() => navigateToAgency('contact')}
         />
 
         {activePage === 'cosmic' ? (
           <main>
-            {/* Act 1: Cosmic Particle Waves Hero */}
             <HeroSection
               onStartProject={() => navigateToAgency('contact')}
               onOpenAssistant={() => navigateToAgency('assistant')}
             />
-
-            {/* Act 2: 3D Rotating DNA Helix + Orbiting Perspective Metrics */}
             <HelixMetricsSection />
-
-            {/* Act 3: Rolling 3D Particle Ocean Horizon Statement */}
             <OceanStatementSection
               onExploreCapabilities={() => scrollToElementById('capability-deck')}
               onStartProject={() => navigateToAgency('contact')}
             />
-
-            {/* Act 4: Interactive 3D Stacked Capability Deck + Vertical Progress Rail */}
             <StackedCapabilityDeck
               onSelectService={handleSelectService}
               onConsultService={handleConsultService}
             />
-
-            {/* Act 5: Rotating 3D Spiral Galaxy Vortex Showcase + Next Page Gateway */}
             <GalaxyShowcaseSection
               onStartProject={() => navigateToAgency('contact')}
               onOpenAssistant={() => navigateToAgency('assistant')}
@@ -288,22 +266,11 @@ function AgencyExperience() {
               onConsultService={handleConsultService}
               onConsultProject={handleConsultProject}
               onApplyToEnquiry={handleApplyToEnquiry}
-              onOpenLogin={() => setLoginModalOpen(true)}
               onBackToCosmic={navigateToCosmic}
             />
           </Suspense>
         )}
       </div>
-
-      {loginModalOpen && (
-        <Suspense fallback={null}>
-          <ClientLoginModal
-            isOpen={loginModalOpen}
-            onClose={() => setLoginModalOpen(false)}
-            onAuthSuccess={() => navigateToAgency('client-dashboard')}
-          />
-        </Suspense>
-      )}
     </div>
   );
 }
@@ -312,9 +279,7 @@ export default function App() {
   return (
     <ErrorBoundary>
       <LanguageProvider>
-        <FirebaseProvider>
-          <AgencyExperience />
-        </FirebaseProvider>
+        <AgencyExperience />
       </LanguageProvider>
     </ErrorBoundary>
   );

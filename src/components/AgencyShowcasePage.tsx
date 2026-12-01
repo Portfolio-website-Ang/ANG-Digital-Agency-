@@ -29,7 +29,6 @@ import { ScrollReveal } from './ScrollReveal';
 import { StrategyAssistant } from './StrategyAssistant';
 import { ContactAndPortal } from './ContactAndPortal';
 import { NewsletterSignup } from './NewsletterSignup';
-import { ClientDashboard } from './ClientDashboard';
 
 interface AgencyShowcasePageProps {
   selectedService: ServiceOption | '';
@@ -39,7 +38,6 @@ interface AgencyShowcasePageProps {
   onConsultService: (service: ServiceOption) => void;
   onConsultProject: (project: ShowcaseProject) => void;
   onApplyToEnquiry: (summary: string) => void;
-  onOpenLogin: () => void;
   onBackToCosmic: () => void;
 }
 
@@ -258,7 +256,6 @@ export function AgencyShowcasePage({
   onConsultService,
   onConsultProject,
   onApplyToEnquiry,
-  onOpenLogin,
   onBackToCosmic,
 }: AgencyShowcasePageProps) {
   const { copy, isRtl, language } = useLanguage();
@@ -688,11 +685,6 @@ export function AgencyShowcasePage({
           </div>
         </div>
       </section>
-
-      {/* =====================================================================
-          AUTHENTICATED CLIENT DASHBOARD — Visible ONLY after verified Firebase Auth
-      ===================================================================== */}
-      <ClientDashboard onStartNewBrief={() => scrollToLocal('contact')} />
 
       {/* =====================================================================
           BAND 2 — PURE-WHITE EDITORIAL "ABOUT ANG" SPLIT + 3-COL STATS + HAIRLINE DIRECTORY
@@ -1155,7 +1147,6 @@ export function AgencyShowcasePage({
           <StrategyAssistant
             externalPrompt={assistantPrompt}
             onApplyToEnquiry={onApplyToEnquiry}
-            onOpenLogin={onOpenLogin}
           />
         </div>
       </section>
@@ -1770,12 +1761,11 @@ export function AgencyShowcasePage({
           </ScrollReveal>
         </div>
 
-        {/* Full Live Contact Form & Firebase Client Brief Portal */}
+        {/* Full Live Contact Form */}
         <div className="mt-6">
           <ContactAndPortal
             selectedService={selectedService}
             prefilledDetails={prefilledDetails}
-            onOpenLogin={onOpenLogin}
           />
         </div>
       </div>

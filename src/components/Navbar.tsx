@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { Globe, Menu, X } from 'lucide-react';
-import { useFirebase } from '../context/FirebaseContext';
 import { useLanguage } from '../context/LanguageContext';
 import { AGENCY_CONTACT } from '../data/agencyData';
 
@@ -8,18 +7,15 @@ interface NavbarProps {
   activePage: 'cosmic' | 'agency';
   onSelectPage: (page: 'cosmic' | 'agency') => void;
   onNavigateSection: (sectionId: string) => void;
-  onOpenLogin: () => void;
-  onPortalClick: () => void;
+  onStartProject: () => void;
 }
 
 export function Navbar({
   activePage,
   onSelectPage,
   onNavigateSection,
-  onOpenLogin,
-  onPortalClick,
+  onStartProject,
 }: NavbarProps) {
-  const { user } = useFirebase();
   const { language, setLanguage, copy } = useLanguage();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [logoFailed, setLogoFailed] = useState(false);
@@ -47,11 +43,7 @@ export function Navbar({
 
   const handlePrimaryAction = () => {
     setMobileOpen(false);
-    if (user) {
-      onPortalClick();
-    } else {
-      onOpenLogin();
-    }
+    onStartProject();
   };
 
   return (
@@ -81,7 +73,6 @@ export function Navbar({
           <span>{copy.brand.shortName}</span>
         </a>
 
-        {/* Compact 2-Page Switcher */}
         <div
           className="hidden shrink-0 items-center gap-0.5 rounded-lg border border-white/12 bg-white/[0.04] p-0.5 lg:inline-flex"
           role="group"
@@ -169,7 +160,7 @@ export function Navbar({
             onClick={handlePrimaryAction}
             className="hidden min-h-[38px] shrink-0 items-center whitespace-nowrap rounded-lg bg-gradient-to-r from-amber-400 via-amber-400 to-amber-500 px-4 py-2 text-sm font-bold text-slate-950 transition-all duration-150 hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400 md:inline-flex"
           >
-            {user ? copy.nav.clientPortal : copy.nav.clientLogin}
+            {copy.hero.primaryCta}
           </button>
 
           <button
@@ -232,7 +223,7 @@ export function Navbar({
               onClick={handlePrimaryAction}
               className="mt-2 inline-flex min-h-[44px] items-center justify-center rounded-lg bg-gradient-to-r from-amber-400 to-amber-500 px-4 py-2.5 text-sm font-bold text-slate-950"
             >
-              {user ? copy.nav.clientPortal : copy.nav.clientLogin}
+              {copy.hero.primaryCta}
             </button>
           </div>
         </nav>

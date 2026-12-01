@@ -5,6 +5,7 @@
     --font-display: 'Manrope', 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
     --font-sans: 'DM Sans', 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    color-scheme: dark;
   }
 
   html[lang="ar"] {
@@ -16,6 +17,14 @@
     scroll-behavior: smooth;
     scroll-padding-top: 84px;
     font-family: var(--font-sans);
+    background-color: #02050d;
+    color: #f1f5f9;
+  }
+
+  body {
+    background-color: #02050d;
+    color: #f1f5f9;
+    overflow-x: clip;
   }
 
   h1, h2, h3, h4, .font-display {
@@ -24,6 +33,128 @@
 
   .font-mono {
     font-family: var(--font-mono);
+  }
+}
+
+@layer utilities {
+  .bg-ang-obsidian {
+    background-color: rgba(2, 5, 13, 0.72);
+    background-image:
+      radial-gradient(ellipse 72% 45% at 50% 0%, rgba(56, 189, 248, 0.12), transparent 70%),
+      radial-gradient(ellipse 42% 35% at 88% 12%, rgba(245, 158, 11, 0.08), transparent 65%);
+  }
+
+  .bg-ang-section-alt {
+    background: linear-gradient(
+      180deg,
+      rgba(3, 8, 20, 0.72) 0%,
+      rgba(6, 13, 30, 0.8) 50%,
+      rgba(3, 8, 20, 0.72) 100%
+    );
+  }
+
+  .bg-ang-section-deep {
+    background: linear-gradient(
+      180deg,
+      rgba(2, 5, 13, 0.66) 0%,
+      rgba(5, 11, 26, 0.76) 50%,
+      rgba(2, 5, 13, 0.66) 100%
+    );
+  }
+
+  .ang-card {
+    background: linear-gradient(
+      160deg,
+      rgba(11, 20, 42, 0.9) 0%,
+      rgba(5, 10, 22, 0.96) 100%
+    );
+    border: 1px solid rgba(125, 211, 252, 0.16);
+  }
+
+  .ang-card-featured {
+    background:
+      radial-gradient(circle at 92% 8%, rgba(245, 158, 11, 0.15), transparent 46%),
+      radial-gradient(circle at 12% 90%, rgba(56, 189, 248, 0.18), transparent 52%),
+      linear-gradient(155deg, rgba(13, 25, 54, 0.95) 0%, rgba(5, 10, 22, 0.98) 100%);
+    border: 1px solid rgba(56, 189, 248, 0.34);
+  }
+
+  .ang-cosmic-glass {
+    background: linear-gradient(
+      155deg,
+      rgba(12, 24, 52, 0.86) 0%,
+      rgba(4, 9, 22, 0.94) 100%
+    );
+    border: 1px solid rgba(125, 211, 252, 0.24);
+    box-shadow:
+      0 20px 60px rgba(0, 0, 0, 0.65),
+      inset 0 1px 0 rgba(186, 230, 253, 0.16);
+  }
+
+  .ang-cosmic-btn-primary {
+    background: linear-gradient(
+      135deg,
+      rgba(16, 40, 82, 0.92) 0%,
+      rgba(7, 19, 44, 0.96) 100%
+    );
+    border: 1px solid rgba(125, 211, 252, 0.55);
+    box-shadow:
+      0 0 28px rgba(56, 189, 248, 0.22),
+      inset 0 1px 0 rgba(224, 242, 254, 0.25);
+  }
+
+  .ang-cosmic-btn-primary:hover {
+    border-color: rgba(186, 230, 253, 0.9);
+    box-shadow:
+      0 0 36px rgba(56, 189, 248, 0.38),
+      inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  }
+
+  .ang-cosmic-btn-secondary {
+    background: rgba(5, 11, 24, 0.82);
+    border: 1px solid rgba(148, 163, 184, 0.32);
+  }
+
+  .ang-cosmic-btn-secondary:hover {
+    border-color: rgba(251, 191, 36, 0.65);
+    background: rgba(10, 20, 42, 0.9);
+  }
+
+  .ang-gradient-headline {
+    background: linear-gradient(108deg, #ffffff 15%, #e0f2fe 54%, #7dd3fc 82%, #fde68a 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .ang-grid-pattern {
+    background-image:
+      linear-gradient(rgba(125, 211, 252, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(125, 211, 252, 0.05) 1px, transparent 1px);
+    background-size: 56px 56px;
+  }
+
+  .ang-ambient-bubble {
+    border-radius: 9999px;
+    will-change: transform, opacity;
+    animation-name: ang-bubble-float;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+  }
+}
+
+@keyframes ang-bubble-float {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: var(--bubble-opacity, 0.32);
+  }
+  33% {
+    transform: translate3d(var(--bubble-drift-x, 18px), var(--bubble-drift-y, -28px), 0) scale(1.06);
+    opacity: calc(var(--bubble-opacity, 0.32) * 1.25);
+  }
+  66% {
+    transform: translate3d(calc(var(--bubble-drift-x, 18px) * -0.65), calc(var(--bubble-drift-y, -28px) * 0.5), 0) scale(0.96);
+    opacity: calc(var(--bubble-opacity, 0.32) * 0.85);
   }
 }
 

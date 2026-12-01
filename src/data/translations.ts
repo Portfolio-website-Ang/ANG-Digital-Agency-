@@ -48,6 +48,92 @@ export interface TranslationBundle {
     cardFooterLeft: string;
     capabilityStrip: string[];
   };
+  cosmic: {
+    heroHeadlineLead: string;
+    heroHeadlineAccent: string;
+    heroSubtitle: string;
+    helixEyebrow: string;
+    helixHeadline: string;
+    helixHint: string;
+    helixPrevAria: string;
+    helixNextAria: string;
+    helixMetrics: {
+      id: string;
+      metric: string;
+      title: string;
+      description: string;
+      tag: string;
+    }[];
+    oceanHeadlineStrong: string;
+    oceanHeadlineMuted: string;
+    oceanBody: string;
+    oceanPrimaryCta: string;
+    oceanSecondaryCta: string;
+    deckEyebrow: string;
+    deckHeadline: string;
+    deckSubtitle: string;
+    deckInspectingLabel: string;
+    deckRequestCta: string;
+    deckConsultCta: string;
+    deckPrevAria: string;
+    deckNextAria: string;
+    deckDeliverablesSuffix: string;
+    deckItems: {
+      number: string;
+      service: ServiceOption;
+      discipline: string;
+      title: string;
+      summary: string;
+      deliverablesCount: number;
+      accent: 'cyan' | 'sapphire' | 'indigo' | 'gold' | 'sky' | 'violet';
+    }[];
+    galaxyHeadlineLine1: string;
+    galaxyHeadlineLine2: string;
+    galaxyBody: string;
+    galaxyPrimaryCta: string;
+    galaxySecondaryCta: string;
+    galaxyAllianceNote: string;
+  };
+  agencyPage: {
+    tabCosmic: string;
+    tabAgency: string;
+    nextPageCta: string;
+    nextPageHint: string;
+    backToCosmic: string;
+    viewCaseStudies: string;
+    pauseCarouselAria: string;
+    playCarouselAria: string;
+    prevSlideAria: string;
+    nextSlideAria: string;
+    metricsStrip: { value: string; label: string }[];
+    directoryEyebrow: string;
+    directoryHeadline: string;
+    directoryCta: string;
+    servicesHeadingBold: string;
+    servicesHeadingLight: string;
+    aiEyebrow: string;
+    aiHeadingStart: string;
+    aiHeadingAccent: string;
+    aiHeadingEnd: string;
+    reviewsHeadingBold: string;
+    reviewsHeadingMuted: string;
+    reviewsSubnote: string;
+    reviewsScoreCaption: string;
+    reviewsCtaLabel: string;
+    processHeadingBold: string;
+    processHeadingAccent: string;
+    processBannerText: string;
+    processBannerCta: string;
+    faqCtaPrompt: string;
+    twoWaysKickerLeft: string;
+    twoWaysKickerRight: string;
+    twoWaysHeadlineWhite: string;
+    twoWaysHeadlineCyan: string;
+    footerColServices: string;
+    footerColCapabilities: string;
+    footerColExplore: string;
+    footerColContact: string;
+  };
   approach: {
     eyebrow: string;
     headline: string;
@@ -270,6 +356,189 @@ const EN_BUNDLE: TranslationBundle = {
       'Performance Marketing',
     ],
   },
+  cosmic: {
+    heroHeadlineLead: 'Put Strategy & AI To Work',
+    heroHeadlineAccent: 'For Your Brand.',
+    heroSubtitle:
+      'ANG Digital Agency transforms ambitious commercial goals into conversion-ready websites, search authority, brand systems, and measurable growth—built as a proud partner of Al Nibras Group.',
+    helixEyebrow: 'THE DNA OF DIGITAL GROWTH',
+    helixHeadline: 'Engineered for speed, clarity, and commercial lift.',
+    helixHint: 'Select any orbiting metric or navigate through our core agency standards.',
+    helixPrevAria: 'Previous agency metric',
+    helixNextAria: 'Next agency metric',
+    helixMetrics: [
+      {
+        id: 'pillars',
+        metric: '5+',
+        title: 'Core Digital Pillars',
+        description:
+          'Web architecture, technical SEO, brand systems, social media, and paid performance unified under one team.',
+        tag: 'ALL-IN-ONE',
+      },
+      {
+        id: 'ownership',
+        metric: '100%',
+        title: 'Asset & Code Ownership',
+        description:
+          'Every repository, domain, ad account, and design source file belongs exclusively to your business.',
+        tag: 'ZERO LOCK-IN',
+      },
+      {
+        id: 'turnaround',
+        metric: '48 Hrs',
+        title: 'Revision Cadence',
+        description:
+          'Consolidated stakeholder feedback turned into polished milestone updates within two business days.',
+        tag: 'VELOCITY',
+      },
+      {
+        id: 'ai',
+        metric: '24/7',
+        title: 'Strategy AI Consultant',
+        description:
+          'Instant Fast Briefs and Deep Strategy architecture powered by Gemini and synced to your Client Portal.',
+        tag: 'AI-ENABLED',
+      },
+      {
+        id: 'lift',
+        metric: '+138%',
+        title: 'Partner Pipeline Lift',
+        description:
+          'Verified qualified corporate enquiries delivered across our strategic alliance with Al Nibras Group.',
+        tag: 'PROVEN IMPACT',
+      },
+    ],
+    oceanHeadlineStrong: 'GROW YOUR BUSINESS',
+    oceanHeadlineMuted: 'NOT YOUR AGENCY OVERHEAD',
+    oceanBody:
+      'Stop juggling disconnected freelancers, bloated retainers, and slow handoffs. ANG brings executive strategy, bespoke engineering, creative craft, and live performance analytics into one seamless horizon.',
+    oceanPrimaryCta: 'Explore Our Capabilities',
+    oceanSecondaryCta: 'Start a Project',
+    deckEyebrow: 'DEPLOY ANG CAPABILITIES',
+    deckHeadline: 'One Agency Team Built To Scale Your Brand',
+    deckSubtitle:
+      'Inspect each core discipline in our interactive stack. Every capability connects directly to your commercial KPIs and Client Portal.',
+    deckInspectingLabel: 'NOW INSPECTING',
+    deckRequestCta: 'Request This Scope',
+    deckConsultCta: 'Plan with Strategy AI',
+    deckPrevAria: 'Previous capability card',
+    deckNextAria: 'Next capability card',
+    deckDeliverablesSuffix: 'Core Deliverables',
+    deckItems: [
+      {
+        number: '01',
+        service: 'Website Design & Development',
+        discipline: 'DIGITAL EXPERIENCE',
+        title: 'Website Design & Development',
+        summary:
+          'Conversion-focused responsive websites engineered for blazing speed, executive clarity, and seamless lead capture.',
+        deliverablesCount: 4,
+        accent: 'cyan',
+      },
+      {
+        number: '02',
+        service: 'SEO & Content Strategy',
+        discipline: 'ORGANIC VISIBILITY',
+        title: 'SEO & Content Strategy',
+        summary:
+          'Technical search architecture, high-intent topic clusters, and local dominance that compounds qualified demand.',
+        deliverablesCount: 4,
+        accent: 'sapphire',
+      },
+      {
+        number: '03',
+        service: 'Social Media Management',
+        discipline: 'COMMUNITY & CONTENT',
+        title: 'Social Media Management',
+        summary:
+          'Editorial calendars, short-form creative direction, and active audience engagement built for brand authority.',
+        deliverablesCount: 4,
+        accent: 'indigo',
+      },
+      {
+        number: '04',
+        service: 'Branding & Creative Design',
+        discipline: 'VISUAL IDENTITY',
+        title: 'Branding & Creative Design',
+        summary:
+          'Cohesive visual systems, executive typography, and brand guidelines that command instant market trust.',
+        deliverablesCount: 4,
+        accent: 'gold',
+      },
+      {
+        number: '05',
+        service: 'Performance Marketing',
+        discipline: 'PAID ACQUISITION',
+        title: 'Performance Marketing',
+        summary:
+          'Disciplined Google Search, Meta, and LinkedIn campaigns engineered around verified ROAS and lower CPA.',
+        deliverablesCount: 4,
+        accent: 'sky',
+      },
+      {
+        number: '06',
+        service: 'Multiple Services / Strategy',
+        discipline: 'AI & FULL-STACK GROWTH',
+        title: 'AI Strategy & Full-Stack Growth',
+        summary:
+          'Unified 90-day multi-channel roadmaps combining Gemini strategy workflows, web conversion, and paid scale.',
+        deliverablesCount: 5,
+        accent: 'violet',
+      },
+    ],
+    galaxyHeadlineLine1: 'ONE INTEGRATED TEAM',
+    galaxyHeadlineLine2: 'WORKING AROUND THE CLOCK',
+    galaxyBody:
+      'From initial discovery and interactive strategy roadmaps to live launches and continuous optimization—ANG Digital Agency aligns every channel around measurable revenue growth.',
+    galaxyPrimaryCta: 'Launch Your Project',
+    galaxySecondaryCta: 'Consult Strategy AI',
+    galaxyAllianceNote: 'Proud Partner of Al Nibras Group · www.angdigital.agency',
+  },
+  agencyPage: {
+    tabCosmic: '3D Experience',
+    tabAgency: 'Agency Page',
+    nextPageCta: 'Explore Full Agency Page',
+    nextPageHint: 'Continue to The ANG Approach, Services, Reviews, FAQ & Industry Insights',
+    backToCosmic: 'Back to 3D Cosmic Experience',
+    viewCaseStudies: 'View our selected work',
+    pauseCarouselAria: 'Pause showcase carousel',
+    playCarouselAria: 'Play showcase carousel',
+    prevSlideAria: 'Previous showcase item',
+    nextSlideAria: 'Next showcase item',
+    metricsStrip: [
+      { value: '5 Pillars', label: 'Web, SEO, Brand, Social & Paid under one roof' },
+      { value: '100% Ownership', label: 'Full client control of code, domains & ad accounts' },
+      { value: '48 Hrs Cadence', label: 'Milestone updates and transparent reporting' },
+    ],
+    directoryEyebrow: 'How we elevate brands',
+    directoryHeadline: 'Industries & strategic outcomes we deliver',
+    directoryCta: 'Plan your roadmap with Strategy AI',
+    servicesHeadingBold: 'What We Do',
+    servicesHeadingLight: 'For Your Business.',
+    aiEyebrow: '#1 STRATEGY & AUTOMATION',
+    aiHeadingStart: 'Accelerate Your Digital Growth',
+    aiHeadingAccent: 'With Strategy AI',
+    aiHeadingEnd: '',
+    reviewsHeadingBold: 'Client Voices:',
+    reviewsHeadingMuted: 'Hear What They Say!',
+    reviewsSubnote:
+      'Verified partner and client results delivered by ANG Digital Agency across web, search, branding, and paid acquisition.',
+    reviewsScoreCaption: 'Based on verified partner & client engagements',
+    reviewsCtaLabel: 'Start a Project',
+    processHeadingBold: 'How Our',
+    processHeadingAccent: 'Process Works',
+    processBannerText: 'Step one is a clear discovery conversation. Let’s start there.',
+    processBannerCta: 'Start Your Project',
+    faqCtaPrompt: 'Still have a question? Talk to us directly.',
+    twoWaysKickerLeft: 'The Partnership',
+    twoWaysKickerRight: 'Direct Brief & Client Portal',
+    twoWaysHeadlineWhite: 'Two ways in.',
+    twoWaysHeadlineCyan: 'Same agency team behind both.',
+    footerColServices: 'Services',
+    footerColCapabilities: 'Core Focus',
+    footerColExplore: 'Explore',
+    footerColContact: 'Contact',
+  },
   approach: {
     eyebrow: 'The ANG Approach',
     headline: 'Good marketing is more than being seen.',
@@ -425,8 +694,8 @@ const EN_BUNDLE: TranslationBundle = {
     guestLoginNote: 'Sign in with Google to save multi-turn strategy threads across visits.',
     clientLogin: 'Client Login',
     headerTitle: 'ANG Strategy Assistant',
-    deepModeSubtitle: 'Deep Strategy · High Thinking',
-    fastModeSubtitle: 'Fast Brief · Low-Latency Mode',
+    deepModeSubtitle: 'Deep Strategy · High Thinking · Gemini Free',
+    fastModeSubtitle: 'Fast Brief · Low-Latency · Gemini Free',
     modeAria: 'Select AI reasoning speed',
     fastBriefLabel: 'Fast Brief',
     deepStrategyLabel: 'Deep Strategy',
@@ -585,6 +854,189 @@ const AR_BUNDLE: TranslationBundle = {
       'بناء الهوية التجارية',
       'التسويق القائم على الأداء',
     ],
+  },
+  cosmic: {
+    heroHeadlineLead: 'وظّف الاستراتيجية والذكاء الرقمي',
+    heroHeadlineAccent: 'لنمو علامتك التجارية.',
+    heroSubtitle:
+      'تحوّل وكالة ANG الرقمية أهداف أعمالك الطموحة إلى مواقع عالية التحويل، وحضور متصدر في محركات البحث، وهويات بصرية راسخة—بصفتنا شريكاً فخوراً لمجموعة النبراس.',
+    helixEyebrow: 'الحمض النووي للنمو الرقمي',
+    helixHeadline: 'مصمم للسرعة، الوضوح، والعائد التجاري الملموس.',
+    helixHint: 'اختر أي بطاقة مدارية أو تنقّل بين معايير العمل الأساسية لدى وكالة ANG.',
+    helixPrevAria: 'المعيار السابق للوكالة',
+    helixNextAria: 'المعيار التالي للوكالة',
+    helixMetrics: [
+      {
+        id: 'pillars',
+        metric: '+5',
+        title: 'ركائز رقمية متكاملة',
+        description:
+          'هندسة المواقع، وتحسين محركات البحث، وبناء الهوية، وإدارة التواصل، والإعلانات المدفوعة تحت سقف واحد.',
+        tag: 'منظومة موحدة',
+      },
+      {
+        id: 'ownership',
+        metric: '100%',
+        title: 'ملكية كاملة للأصول والكود',
+        description:
+          'جميع الأكواد البرمجية، والنطاقات، وحسابات الإعلانات، والملفات المصدرية مملوكة حصرياً لمؤسستك.',
+        tag: 'دون أي قيود',
+      },
+      {
+        id: 'turnaround',
+        metric: '48 ساعة',
+        title: 'سرعة تنفيذ المراجعات',
+        description:
+          'تُدمج ملاحظات فريقك المعتمدة ضمن تحديثات دقيقة خلال يومي عمل عبر بوابة العملاء.',
+        tag: 'سرعة التنفيذ',
+      },
+      {
+        id: 'ai',
+        metric: '24/7',
+        title: 'مستشار الاستراتيجية الذكي',
+        description:
+          'ملخصات سريعة وتخطيط استراتيجي عميق مدعوم بـ Gemini ومتصل مباشرة ببوابة عملاء ANG.',
+        tag: 'مدعوم بالذكاء',
+      },
+      {
+        id: 'lift',
+        metric: '+138%',
+        title: 'نمو الطلبات المؤهلة',
+        description:
+          'زيادة موثقة في استفسارات الشركات المؤهلة عبر تحالفنا الاستراتيجي مع مجموعة النبراس.',
+        tag: 'أثر موثق',
+      },
+    ],
+    oceanHeadlineStrong: 'ركّز على نمو أعمالك',
+    oceanHeadlineMuted: 'لا على إدارة الوكالات',
+    oceanBody:
+      'توقف عن تشتيت وقتك بين المزودين المنفصلين والعقود المتداخلة. تجمع ANG بين الاستراتيجية التنفيذية، والهندسة الرقمية المتقنة، والإبداع البصري، وتحليلات الأداء في أفق عمل واحد واضح.',
+    oceanPrimaryCta: 'استكشف قدراتنا',
+    oceanSecondaryCta: 'ابدأ مشروعك',
+    deckEyebrow: 'قدرات وكالة ANG الرقمية',
+    deckHeadline: 'فريق رقمي واحد مصمم لتوسيع نطاق علامتك',
+    deckSubtitle:
+      'استعرض كل تخصص أساسي عبر البطاقات التفاعلية ثلاثية الأبعاد. كل قدرة مرتبطة مباشرة بأهدافك التجارية وبوابة العملاء.',
+    deckInspectingLabel: 'قيد الاستعراض الآن',
+    deckRequestCta: 'اطلب هذا النطاق',
+    deckConsultCta: 'خطط مع مستشار AI',
+    deckPrevAria: 'القدرة السابقة',
+    deckNextAria: 'القدرة التالية',
+    deckDeliverablesSuffix: 'مخرجات أساسية',
+    deckItems: [
+      {
+        number: '01',
+        service: 'Website Design & Development',
+        discipline: 'التجربة الرقمية',
+        title: 'تصميم وتطوير المواقع الإلكترونية',
+        summary:
+          'مواقع متجاوبة تركز على التحويل ومصممة لسرعة فائقة، ووضوح تنفيذي، واستقطاب سلس للعملاء.',
+        deliverablesCount: 4,
+        accent: 'cyan',
+      },
+      {
+        number: '02',
+        service: 'SEO & Content Strategy',
+        discipline: 'الظهور العضوي',
+        title: 'تحسين محركات البحث والمحتوى',
+        summary:
+          'هيكلة تقنية متقدمة لمحركات البحث ومحتوى استراتيجي عالي النية يضاعف الطلب العضوي المؤهل.',
+        deliverablesCount: 4,
+        accent: 'sapphire',
+      },
+      {
+        number: '03',
+        service: 'Social Media Management',
+        discipline: 'المجتمع والمحتوى',
+        title: 'إدارة منصات التواصل الاجتماعي',
+        summary:
+          'تقويمات نشر إبداعية، وإنتاج مرئي قصير، وإدارة تفاعل فعالة لترسيخ حضور علامتك التجارية.',
+        deliverablesCount: 4,
+        accent: 'indigo',
+      },
+      {
+        number: '04',
+        service: 'Branding & Creative Design',
+        discipline: 'الهوية البصرية',
+        title: 'بناء الهوية والتصميم الإبداعي',
+        summary:
+          'أنظمة بصرية متماسكة، وخطوط تنفيذية، وأدلة علامة تجارية تمنحك ثقة فورية في السوق.',
+        deliverablesCount: 4,
+        accent: 'gold',
+      },
+      {
+        number: '05',
+        service: 'Performance Marketing',
+        discipline: 'الاستحواذ المدفوع',
+        title: 'التسويق القائم على الأداء',
+        summary:
+          'حملات منضبطة على بحث Google وMeta وLinkedIn مصممة لتعظيم العائد وخفض تكلفة الاستحواذ.',
+        deliverablesCount: 4,
+        accent: 'sky',
+      },
+      {
+        number: '06',
+        service: 'Multiple Services / Strategy',
+        discipline: 'الذكاء والنمو الشامل',
+        title: 'استراتيجية AI والنمو المتكامل',
+        summary:
+          'خرائط طريق موحدة لـ 90 يوماً تجمع بين تخطيط Gemini الذكي وهندسة التحويل وتوسيع القنوات المدفوعة.',
+        deliverablesCount: 5,
+        accent: 'violet',
+      },
+    ],
+    galaxyHeadlineLine1: 'فريق رقمي متكامل',
+    galaxyHeadlineLine2: 'يعمل على تسريع نموك باستمرار',
+    galaxyBody:
+      'من مرحلة الاستكشاف ورسم خرائط الطريق التفاعلية إلى الإطلاق الفعلي والتحسين المستمر—توحّد وكالة ANG الرقمية جميع قنواتك حول نمو تجاري ملموس.',
+    galaxyPrimaryCta: 'أطلق مشروعك الآن',
+    galaxySecondaryCta: 'استشر الذكاء الاستراتيجي',
+    galaxyAllianceNote: 'شريك فخور لمجموعة النبراس · www.angdigital.agency',
+  },
+  agencyPage: {
+    tabCosmic: 'التجربة ثلاثية الأبعاد',
+    tabAgency: 'صفحة الوكالة',
+    nextPageCta: 'انتقل إلى صفحة الوكالة الكاملة',
+    nextPageHint: 'تابع إلى منهجية ANG، الخدمات، آراء العملاء، الأسئلة الشائعة، ورؤى القطاع',
+    backToCosmic: 'العودة إلى التجربة الكونية ثلاثية الأبعاد',
+    viewCaseStudies: 'استعرض نماذج أعمالنا',
+    pauseCarouselAria: 'إيقاف العرض التلقائي',
+    playCarouselAria: 'تشغيل العرض التلقائي',
+    prevSlideAria: 'العرض السابق',
+    nextSlideAria: 'العرض التالي',
+    metricsStrip: [
+      { value: '5 ركائز', label: 'الويب، SEO، الهوية، التواصل والإعلانات تحت سقف واحد' },
+      { value: 'ملكية 100%', label: 'تحكم كامل للعميل بالكود والنطاقات وحسابات الإعلانات' },
+      { value: 'إيقاع 48 ساعة', label: 'تحديثات دقيقة وتقارير أداء شفافة ومستمرة' },
+    ],
+    directoryEyebrow: 'كيف نرتقي بالعلامات التجارية',
+    directoryHeadline: 'القطاعات والنتائج الاستراتيجية التي نحققها',
+    directoryCta: 'ارسم خارطة طريقك مع مستشار AI',
+    servicesHeadingBold: 'ماذا نقدم',
+    servicesHeadingLight: 'لأعمالك الرقمية.',
+    aiEyebrow: 'الاستراتيجية والذكاء الرقمي',
+    aiHeadingStart: 'ضاعف نموك الرقمي',
+    aiHeadingAccent: 'مع مستشار الاستراتيجية الذكي',
+    aiHeadingEnd: '',
+    reviewsHeadingBold: 'آراء العملاء:',
+    reviewsHeadingMuted: 'اسمع ماذا يقول الشركاء!',
+    reviewsSubnote:
+      'نتائج موثقة لشركاء وعملاء وكالة ANG الرقمية عبر تطوير المواقع وتحسين البحث وبناء الهوية والإعلانات المدفوعة.',
+    reviewsScoreCaption: 'استناداً إلى شراكات ومشاريع موثقة',
+    reviewsCtaLabel: 'ابدأ مشروعك',
+    processHeadingBold: 'كيف تعمل',
+    processHeadingAccent: 'منهجيتنا في التنفيذ',
+    processBannerText: 'الخطوة الأولى هي محادثة استكشافية واضحة. لنبدأ من هنا.',
+    processBannerCta: 'ابدأ مشروعك الآن',
+    faqCtaPrompt: 'هل لديك سؤال آخر؟ تواصل معنا مباشرة.',
+    twoWaysKickerLeft: 'الشراكة والتنفيذ',
+    twoWaysKickerRight: 'بوابة العملاء وطلب المشروع',
+    twoWaysHeadlineWhite: 'طريقان للبدء.',
+    twoWaysHeadlineCyan: 'وفريق واحد متكامل خلفهما.',
+    footerColServices: 'الخدمات',
+    footerColCapabilities: 'التركيز الأساسي',
+    footerColExplore: 'استكشف',
+    footerColContact: 'تواصل معنا',
   },
   approach: {
     eyebrow: 'منهجية ANG',
@@ -1030,8 +1482,8 @@ const AR_BUNDLE: TranslationBundle = {
     guestLoginNote: 'سجّل الدخول عبر Google لحفظ جلسات الاستشارة متعددة المراحل عبر زياراتك.',
     clientLogin: 'دخول العملاء',
     headerTitle: 'مستشار ANG الاستراتيجي',
-    deepModeSubtitle: 'الاستراتيجية العميقة · تفكير تحليلي متقدم',
-    fastModeSubtitle: 'الملخص السريع · استجابة فورية',
+    deepModeSubtitle: 'الاستراتيجية العميقة · تفكير عالٍ · Gemini مجاني',
+    fastModeSubtitle: 'الملخص السريع · استجابة فورية · Gemini مجاني',
     modeAria: 'اختر وضع سرعة التحليل',
     fastBriefLabel: 'ملخص سريع',
     deepStrategyLabel: 'استراتيجية عميقة',

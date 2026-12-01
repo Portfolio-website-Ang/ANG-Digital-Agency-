@@ -3,13 +3,19 @@ import { ArrowRight, ShieldCheck, X } from 'lucide-react';
 import { useFirebase } from '../context/FirebaseContext';
 import { useLanguage } from '../context/LanguageContext';
 import { AGENCY_CONTACT } from '../data/agencyData';
+import { auth } from '../lib/firebase';
 
 interface ClientLoginModalProps {
   isOpen: boolean;
   onClose: () => void;
+  onAuthSuccess?: () => void;
 }
 
-export function ClientLoginModal({ isOpen, onClose }: ClientLoginModalProps) {
+export function ClientLoginModal({
+  isOpen,
+  onClose,
+  onAuthSuccess,
+}: ClientLoginModalProps) {
   const { signInWithGoogle, authError, clearAuthError } = useFirebase();
   const { copy, isRtl } = useLanguage();
   const [signingIn, setSigningIn] = useState(false);
@@ -23,7 +29,10 @@ export function ClientLoginModal({ isOpen, onClose }: ClientLoginModalProps) {
     clearAuthError();
     try {
       await signInWithGoogle();
-      onClose();
+      if (auth.currentUser) {
+        onClose();
+        onAuthSuccess?.();
+      }
     } finally {
       setSigningIn(false);
     }
@@ -31,7 +40,7 @@ export function ClientLoginModal({ isOpen, onClose }: ClientLoginModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#02050d]/90 p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="client-login-title"

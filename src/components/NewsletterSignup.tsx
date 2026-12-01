@@ -136,8 +136,8 @@ export function NewsletterSignup() {
   };
 
   return (
-    <div className="rounded-2xl border border-white/10 bg-[#0d1630]/80 p-6 sm:p-7">
-      <p className="text-xs font-semibold tracking-[0.14em] text-blue-300 uppercase">
+    <div className="ang-card rounded-2xl p-6 sm:p-7">
+      <p className="text-xs font-semibold tracking-[0.16em] text-amber-300 uppercase">
         {copy.newsletter.eyebrow}
       </p>
       <h3
@@ -171,14 +171,14 @@ export function NewsletterSignup() {
               }}
               placeholder={copy.newsletter.emailPlaceholder}
               aria-describedby="footer-newsletter-note"
-              className="min-h-[44px] w-full rounded-lg border border-white/15 bg-[#080d1b] px-4 py-2.5 text-sm text-white placeholder:text-slate-500 transition-colors focus:border-blue-400 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400"
+              className="min-h-[44px] w-full rounded-lg border border-white/15 bg-[#050811] px-4 py-2.5 text-sm text-white placeholder:text-slate-500 transition-colors focus:border-blue-400 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400"
             />
           </div>
 
           <button
             type="submit"
             disabled={submitting}
-            className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400"
+            className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 px-5 py-2.5 text-sm font-semibold text-white transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400"
           >
             <span>
               {submitting

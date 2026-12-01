@@ -112,6 +112,53 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function isValidClientProject(data) {
+      return data.keys().hasAll([
+          'ownerId', 'title', 'serviceType', 'phase', 'status',
+          'progressPercent', 'latestUpdate', 'nextMilestone', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'title', 'serviceType', 'phase', 'status',
+          'progressPercent', 'latestUpdate', 'nextMilestone', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 140
+        && data.serviceType is string && data.serviceType.size() <= 80 && isValidServiceName(data.serviceType)
+        && data.phase is string && data.phase.size() <= 24
+        && data.phase in ['discovery', 'strategy', 'design', 'development', 'launch', 'completed']
+        && data.status is string && data.status.size() <= 24
+        && data.status in ['on_track', 'in_review', 'action_needed', 'completed']
+        && (data.progressPercent is int || data.progressPercent is float)
+        && data.progressPercent >= 0 && data.progressPercent <= 100
+        && data.latestUpdate is string && data.latestUpdate.size() >= 5 && data.latestUpdate.size() <= 1000
+        && data.nextMilestone is string && data.nextMilestone.size() >= 2 && data.nextMilestone.size() <= 200
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidBillingRecord(data) {
+      return data.keys().hasAll([
+          'ownerId', 'invoiceNumber', 'description', 'amountUsd',
+          'status', 'billingDate', 'dueDate', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'invoiceNumber', 'description', 'amountUsd',
+          'status', 'billingDate', 'dueDate', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.invoiceNumber is string && data.invoiceNumber.size() >= 3 && data.invoiceNumber.size() <= 40
+        && data.invoiceNumber.matches('^[A-Z0-9\\-]+$')
+        && data.description is string && data.description.size() >= 3 && data.description.size() <= 200
+        && (data.amountUsd is int || data.amountUsd is float)
+        && data.amountUsd > 0 && data.amountUsd <= 10000000
+        && data.status is string && data.status.size() <= 16
+        && data.status in ['paid', 'pending', 'overdue', 'void']
+        && data.billingDate is string && data.billingDate.size() >= 4 && data.billingDate.size() <= 32
+        && data.dueDate is string && data.dueDate.size() >= 4 && data.dueDate.size() <= 32
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
     // 4. Collection Rules
     match /admins/{uid} {
       allow get: if isSignedIn() && isValidId(uid) && request.auth.uid == uid;
@@ -250,6 +297,62 @@ service cloud.firestore {
         && incoming().updatedAt == request.time
         && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'status', 'updatedAt']);
       allow delete: if isValidId(userId) && (isOwner(userId) || isAdmin());
+    }
+
+    match /clientProjects/{projectId} {
+      allow get: if isVerifiedUser()
+        && isValidId(projectId)
+        && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isVerifiedUser()
+        && (resource.data.ownerId == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser()
+        && isValidId(projectId)
+        && isValidClientProject(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isVerifiedUser()
+        && isValidId(projectId)
+        && isValidClientProject(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && isAdmin()
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'serviceType', 'phase', 'status',
+          'progressPercent', 'latestUpdate', 'nextMilestone', 'updatedAt'
+        ]);
+      allow delete: if isVerifiedUser()
+        && isValidId(projectId)
+        && isAdmin();
+    }
+
+    match /billingRecords/{invoiceId} {
+      allow get: if isVerifiedUser()
+        && isValidId(invoiceId)
+        && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isVerifiedUser()
+        && (resource.data.ownerId == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser()
+        && isValidId(invoiceId)
+        && isValidBillingRecord(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isVerifiedUser()
+        && isValidId(invoiceId)
+        && isValidBillingRecord(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().invoiceNumber == existing().invoiceNumber
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && isAdmin()
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'description', 'amountUsd', 'status', 'billingDate', 'dueDate', 'updatedAt'
+        ]);
+      allow delete: if isVerifiedUser()
+        && isValidId(invoiceId)
+        && isAdmin();
     }
   }
 }

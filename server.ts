@@ -1,5 +1,5 @@
 import 'dotenv/config';
-import express, { Request, Response } from 'express';
+import express, { NextFunction, Request, Response } from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { GoogleGenAI, ThinkingLevel, GenerateContentResponse } from '@google/genai';
@@ -9,6 +9,15 @@ const __dirname = path.dirname(__filename);
 
 const PORT = Number(process.env.PORT) || 3000;
 const isProd = process.env.NODE_ENV === 'production';
+
+const ALLOWED_SERVICES = new Set([
+  'Website Design & Development',
+  'SEO & Content Strategy',
+  'Social Media Management',
+  'Branding & Creative Design',
+  'Performance Marketing',
+  'Multiple Services / Strategy',
+]);
 
 const ANG_SYSTEM_INSTRUCTION = `You are the ANG Digital Agency Strategy Consultant — an expert digital strategist representing ANG Digital Agency (www.angdigital.agency), a proud partner of Al Nibras Group.
 
@@ -35,6 +44,46 @@ interface ClientChatTurn {
   content: string;
 }
 
+interface RateBucket {
+  count: number;
+  resetAt: number;
+}
+
+function createRateLimiter(maxRequests: number, windowMs: number) {
+  const buckets = new Map<string, RateBucket>();
+
+  return (req: Request, res: Response, next: NextFunction) => {
+    const now = Date.now();
+    const clientIp = req.ip || req.socket.remoteAddress || 'unknown';
+
+    // Bound map memory in long-running production instances
+    if (buckets.size > 2000) {
+      for (const [key, value] of buckets.entries()) {
+        if (value.resetAt <= now) {
+          buckets.delete(key);
+        }
+      }
+    }
+
+    const existing = buckets.get(clientIp);
+    if (!existing || existing.resetAt <= now) {
+      buckets.set(clientIp, { count: 1, resetAt: now + windowMs });
+      return next();
+    }
+
+    if (existing.count >= maxRequests) {
+      const retryAfterSec = Math.max(1, Math.ceil((existing.resetAt - now) / 1000));
+      res.setHeader('Retry-After', String(retryAfterSec));
+      return res.status(429).json({
+        error: 'Too many requests. Please wait a moment before trying again.',
+      });
+    }
+
+    existing.count += 1;
+    return next();
+  };
+}
+
 function getGeminiClient(): GoogleGenAI {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
@@ -52,26 +101,59 @@ function getGeminiClient(): GoogleGenAI {
 
 async function startServer() {
   const app = express();
-  app.use(express.json({ limit: '1mb' }));
+  app.disable('x-powered-by');
+  app.set('trust proxy', 1);
+
+  // Production security headers (iframe-compatible)
+  app.use((_req: Request, res: Response, next: NextFunction) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+    if (isProd) {
+      res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+    }
+    next();
+  });
+
+  app.use(express.json({ limit: '100kb' }));
+
+  // Handle malformed JSON payloads cleanly without leaking stack traces
+  app.use((err: unknown, _req: Request, res: Response, next: NextFunction) => {
+    if (err instanceof SyntaxError && 'body' in err) {
+      return res.status(400).json({ error: 'Invalid JSON request payload.' });
+    }
+    return next(err);
+  });
+
+  const formLimiter = createRateLimiter(15, 10 * 60 * 1000);
+  const chatLimiter = createRateLimiter(25, 5 * 60 * 1000);
 
   app.get('/api/health', (_req: Request, res: Response) => {
     res.json({ status: 'ok', service: 'ang-digital-agency' });
   });
 
-  app.post('/api/enquiries', (req: Request, res: Response) => {
+  app.post('/api/enquiries', formLimiter, (req: Request, res: Response) => {
     const { fullName, email, businessName, service, details } = req.body ?? {};
+    const cleanName = typeof fullName === 'string' ? fullName.trim() : '';
+    const cleanEmail = typeof email === 'string' ? email.trim() : '';
+    const cleanBusiness = typeof businessName === 'string' ? businessName.trim() : '';
+    const cleanService = typeof service === 'string' ? service.trim() : '';
+    const cleanDetails = typeof details === 'string' ? details.trim() : '';
+
     if (
-      typeof fullName !== 'string' ||
-      fullName.trim().length < 2 ||
-      typeof email !== 'string' ||
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) ||
-      typeof service !== 'string' ||
-      !service.trim() ||
-      typeof details !== 'string' ||
-      details.trim().length < 10
+      cleanName.length < 2 ||
+      cleanName.length > 120 ||
+      cleanEmail.length < 3 ||
+      cleanEmail.length > 180 ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail) ||
+      cleanBusiness.length > 120 ||
+      !ALLOWED_SERVICES.has(cleanService) ||
+      cleanDetails.length < 10 ||
+      cleanDetails.length > 3000
     ) {
       return res.status(400).json({
-        error: 'Please provide a valid name, email address, service selection, and project details (at least 10 characters).',
+        error:
+          'Please provide a valid name (2–120 chars), email address, supported service selection, and project details (10–3000 chars).',
       });
     }
 
@@ -79,15 +161,16 @@ async function startServer() {
     return res.status(201).json({
       referenceId,
       receivedAt: new Date().toISOString(),
-      fullName: fullName.trim(),
-      email: email.trim(),
-      businessName: typeof businessName === 'string' ? businessName.trim() : '',
-      service: service.trim(),
-      message: 'Your project brief has been received by ANG Digital Agency. Our strategy team will review it shortly.',
+      fullName: cleanName,
+      email: cleanEmail,
+      businessName: cleanBusiness,
+      service: cleanService,
+      message:
+        'Your project brief has been received by ANG Digital Agency. Our strategy team will review it shortly.',
     });
   });
 
-  app.post('/api/newsletter', (req: Request, res: Response) => {
+  app.post('/api/newsletter', formLimiter, (req: Request, res: Response) => {
     const { email, source } = req.body ?? {};
     if (typeof email !== 'string') {
       return res.status(400).json({
@@ -122,15 +205,38 @@ async function startServer() {
     });
   });
 
-  app.post('/api/chat', async (req: Request, res: Response) => {
+  app.post('/api/chat', chatLimiter, async (req: Request, res: Response) => {
     const { message, history = [], mode = 'fast', serviceContext, language } = req.body ?? {};
 
     if (typeof message !== 'string' || !message.trim()) {
       return res.status(400).json({ error: 'Message text is required.' });
     }
 
+    const cleanMessage = message.trim();
+    if (cleanMessage.length > 4000) {
+      return res.status(400).json({
+        error: 'Message is too long. Please keep prompts under 4,000 characters.',
+      });
+    }
+
     const cleanMode = mode === 'deep' ? 'deep' : 'fast';
-    const modelName = cleanMode === 'deep' ? 'gemini-4-hydrogen' : 'gemini-3.1-flash-lite';
+
+    // Free-tier Gemini models only (no paid-only models):
+    // Deep Strategy uses Gemini 4 Flash (gemini-4-hydrogen) with High Thinking,
+    // with automatic fallback to Gemini 3.1 Flash Lite (gemini-3.1-flash-lite).
+    const modelCandidates: Array<{
+      model: string;
+      thinkingLevel?: ThinkingLevel;
+    }> =
+      cleanMode === 'deep'
+        ? [
+            { model: 'gemini-4-hydrogen', thinkingLevel: ThinkingLevel.HIGH },
+            { model: 'gemini-3.1-flash-lite' },
+          ]
+        : [
+            { model: 'gemini-3.1-flash-lite' },
+            { model: 'gemini-4-hydrogen', thinkingLevel: ThinkingLevel.LOW },
+          ];
 
     const sanitizedHistory = Array.isArray(history)
       ? (history as ClientChatTurn[])
@@ -144,7 +250,7 @@ async function startServer() {
           .slice(-20)
           .map((turn) => ({
             role: turn.role === 'assistant' ? ('model' as const) : ('user' as const),
-            parts: [{ text: turn.content.trim() }],
+            parts: [{ text: turn.content.trim().slice(0, 4000) }],
           }))
       : [];
 
@@ -153,36 +259,73 @@ async function startServer() {
         ? '\n\nPreferred response language: Arabic (العربية). Respond in clear, executive Modern Standard Arabic suitable for business strategy discussions while keeping brand names like ANG Digital Agency and Al Nibras Group clear.'
         : '';
 
-    const contextualInstruction =
+    const cleanServiceContext =
       typeof serviceContext === 'string' && serviceContext.trim()
-        ? `${ANG_SYSTEM_INSTRUCTION}\n\nActive visitor focus area: ${serviceContext.trim()}.${languageInstruction}`
-        : `${ANG_SYSTEM_INSTRUCTION}${languageInstruction}`;
+        ? serviceContext.trim().slice(0, 120)
+        : '';
+
+    const contextualInstruction = cleanServiceContext
+      ? `${ANG_SYSTEM_INSTRUCTION}\n\nActive visitor focus area: ${cleanServiceContext}.${languageInstruction}`
+      : `${ANG_SYSTEM_INSTRUCTION}${languageInstruction}`;
 
     try {
       const ai = getGeminiClient();
+      let activeStream: AsyncGenerator<GenerateContentResponse> | null = null;
+      let resolvedModel = modelCandidates[0].model;
+      let lastError: unknown = null;
+
+      for (const candidate of modelCandidates) {
+        try {
+          const chat = ai.chats.create({
+            model: candidate.model,
+            history: sanitizedHistory,
+            config: {
+              systemInstruction: contextualInstruction,
+              ...(candidate.thinkingLevel
+                ? { thinkingConfig: { thinkingLevel: candidate.thinkingLevel } }
+                : {}),
+            },
+          });
+
+          activeStream = await chat.sendMessageStream({
+            message: cleanMessage,
+          });
+          resolvedModel = candidate.model;
+          break;
+        } catch (candidateError: unknown) {
+          lastError = candidateError;
+          const msg =
+            candidateError instanceof Error ? candidateError.message : String(candidateError);
+          const isRetryableQuotaOrTransient =
+            /429|RESOURCE_EXHAUSTED|503|UNAVAILABLE|overloaded|quota/i.test(msg);
+          if (!isRetryableQuotaOrTransient) {
+            throw candidateError;
+          }
+          console.warn(
+            `Gemini free model ${candidate.model} unavailable/rate-limited, falling back to next free model:`,
+            msg
+          );
+        }
+      }
+
+      if (!activeStream) {
+        throw lastError ?? new Error('Unable to reach Gemini free model.');
+      }
 
       res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
       res.setHeader('Cache-Control', 'no-cache, no-transform');
       res.setHeader('Connection', 'keep-alive');
 
-      const chat = ai.chats.create({
-        model: modelName,
-        history: sanitizedHistory,
-        config: {
-          systemInstruction: contextualInstruction,
-          ...(cleanMode === 'deep'
-            ? { thinkingConfig: { thinkingLevel: ThinkingLevel.HIGH } }
-            : {}),
-        },
-      });
+      res.write(
+        `data: ${JSON.stringify({
+          type: 'meta',
+          model: resolvedModel,
+          mode: cleanMode,
+          tier: 'free',
+        })}\n\n`
+      );
 
-      const stream = await chat.sendMessageStream({
-        message: message.trim(),
-      });
-
-      res.write(`data: ${JSON.stringify({ type: 'meta', model: modelName, mode: cleanMode })}\n\n`);
-
-      for await (const chunk of stream) {
+      for await (const chunk of activeStream) {
         const c = chunk as GenerateContentResponse;
         const text = c.text;
         if (text) {
@@ -204,6 +347,11 @@ async function startServer() {
     }
   });
 
+  // Explicit 404 JSON response for unknown API routes
+  app.all('/api/*', (_req: Request, res: Response) => {
+    return res.status(404).json({ error: 'API endpoint not found.' });
+  });
+
   if (!isProd) {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
@@ -213,8 +361,25 @@ async function startServer() {
     app.use(vite.middlewares);
   } else {
     const distPath = path.resolve(__dirname, 'dist');
-    app.use(express.static(distPath));
+    app.use(
+      '/assets',
+      express.static(path.join(distPath, 'assets'), {
+        maxAge: '1y',
+        immutable: true,
+      })
+    );
+    app.use(
+      express.static(distPath, {
+        maxAge: '1d',
+        setHeaders(res, filePath) {
+          if (filePath.endsWith('index.html')) {
+            res.setHeader('Cache-Control', 'no-cache');
+          }
+        },
+      })
+    );
     app.get('*', (_req: Request, res: Response) => {
+      res.setHeader('Cache-Control', 'no-cache');
       res.sendFile(path.join(distPath, 'index.html'));
     });
   }

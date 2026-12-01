@@ -388,6 +388,8 @@ export const AGENCY_CONTACT = {
   website: 'https://www.angdigital.agency',
   websiteLabel: 'www.angdigital.agency',
   email: 'hello@angdigital.com',
+  facebookUrl: 'https://www.facebook.com/ANG.digital.agency',
+  facebookHandle: '@ANG.digital.agency',
   logoImage: '/assets/aistudio/file_00000000eb7c8208aae6fcd8c1b201a7_22b7b944.png',
   loginBannerImage: '/assets/aistudio/file_00000000da6c8208bb68ee961e5afbfc_c1ab178f.png',
   bannerImage: '/assets/aistudio/file_00000000da6c8208bb68ee961e5afbfc_c1ab178f.png',

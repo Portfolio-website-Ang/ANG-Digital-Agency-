@@ -235,6 +235,159 @@
         }
       },
       "required": ["ownerId", "email", "status", "createdAt", "updatedAt"]
+    },
+    "ClientProject": {
+      "title": "ClientProject",
+      "description": "Authenticated client active project status update managed by ANG Digital Agency.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the client who owns this project."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140,
+          "description": "Project title."
+        },
+        "serviceType": {
+          "type": "string",
+          "enum": [
+            "Website Design & Development",
+            "SEO & Content Strategy",
+            "Social Media Management",
+            "Branding & Creative Design",
+            "Performance Marketing",
+            "Multiple Services / Strategy"
+          ],
+          "maxLength": 80,
+          "description": "Primary digital agency service for this engagement."
+        },
+        "phase": {
+          "type": "string",
+          "enum": ["discovery", "strategy", "design", "development", "launch", "completed"],
+          "maxLength": 24,
+          "description": "Current delivery stage."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["on_track", "in_review", "action_needed", "completed"],
+          "maxLength": 24,
+          "description": "Current project status indicator."
+        },
+        "progressPercent": {
+          "type": "number",
+          "description": "Completion percentage between 0 and 100."
+        },
+        "latestUpdate": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 1000,
+          "description": "Latest agency progress summary for the client."
+        },
+        "nextMilestone": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 200,
+          "description": "Upcoming deliverable or target milestone."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "serviceType",
+        "phase",
+        "status",
+        "progressPercent",
+        "latestUpdate",
+        "nextMilestone",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BillingRecord": {
+      "title": "BillingRecord",
+      "description": "Client billing invoice and payment status record managed by ANG Digital Agency.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the billed client."
+        },
+        "invoiceNumber": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 40,
+          "pattern": "^[A-Z0-9\\-]+$",
+          "description": "Unique uppercase invoice reference code."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 200,
+          "description": "Billing line item or milestone description."
+        },
+        "amountUsd": {
+          "type": "number",
+          "description": "Invoice amount in USD (> 0)."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["paid", "pending", "overdue", "void"],
+          "maxLength": 16,
+          "description": "Invoice settlement status."
+        },
+        "billingDate": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 32,
+          "description": "Invoice issue date string (YYYY-MM-DD)."
+        },
+        "dueDate": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 32,
+          "description": "Invoice due date string (YYYY-MM-DD)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": [
+        "ownerId",
+        "invoiceNumber",
+        "description",
+        "amountUsd",
+        "status",
+        "billingDate",
+        "dueDate",
+        "createdAt",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -257,6 +410,14 @@
     "/newsletterSubscriptions/{userId}": {
       "schema": { "$ref": "#/entities/NewsletterSubscription" },
       "description": "Private newsletter subscription records isolated by UID."
+    },
+    "/clientProjects/{projectId}": {
+      "schema": { "$ref": "#/entities/ClientProject" },
+      "description": "Authenticated client project status updates scoped by ownerId (read-only for clients, managed by agency admins)."
+    },
+    "/billingRecords/{invoiceId}": {
+      "schema": { "$ref": "#/entities/BillingRecord" },
+      "description": "Authenticated client billing history and invoices scoped by ownerId (read-only for clients, managed by agency admins)."
     }
   }
 }

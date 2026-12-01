@@ -11,7 +11,8 @@ export default defineConfig(() => {
       tailwindcss(),
       // Copies src/assets into dist/ so root-relative URLs like
       // "/src/assets/images/..." (e.g. generate_image output) still resolve
-      // in production builds. Do not remove.
+      // in production builds, and strips unreferenced large design-reference
+      // videos/screenshots from dist/ to keep production deployments fast.
       {
         name: 'copy-unbundled-src-assets',
         apply: 'build',
@@ -25,9 +26,38 @@ export default defineConfig(() => {
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
           }
+
+          // Prune unreferenced reference videos/screenshots from dist/assets/aistudio
+          const distAistudio = path.resolve(distDir, 'assets/aistudio');
+          if (fs.existsSync(distAistudio)) {
+            const referencedBrandAssets = new Set([
+              'file_00000000eb7c8208aae6fcd8c1b201a7_22b7b944.png',
+              'file_00000000da6c8208bb68ee961e5afbfc_c1ab178f.png',
+            ]);
+            for (const entry of fs.readdirSync(distAistudio)) {
+              if (!referencedBrandAssets.has(entry)) {
+                fs.rmSync(path.join(distAistudio, entry), {force: true});
+              }
+            }
+          }
         },
       },
     ],
+    build: {
+      target: 'es2020',
+      rollupOptions: {
+        output: {
+          manualChunks(id: string) {
+            if (!id.includes('node_modules')) return undefined;
+            if (id.includes('/three/')) return 'vendor-three';
+            if (id.includes('/firebase/') || id.includes('/@firebase/')) return 'vendor-firebase';
+            if (id.includes('/lucide-react/')) return 'vendor-icons';
+            if (id.includes('/react/') || id.includes('/react-dom/')) return 'vendor-react';
+            return undefined;
+          },
+        },
+      },
+    },
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),

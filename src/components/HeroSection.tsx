@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowRight, ArrowUpRight, Compass } from 'lucide-react';
+import { ArrowRight, ChevronDown } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { AGENCY_CONTACT } from '../data/agencyData';
 
@@ -10,150 +10,111 @@ interface HeroSectionProps {
 
 export function HeroSection({ onStartProject, onOpenAssistant }: HeroSectionProps) {
   const { copy, isRtl } = useLanguage();
-  const [bannerFailed, setBannerFailed] = useState(false);
   const [logoFailed, setLogoFailed] = useState(false);
 
   return (
-    <section id="home" className="relative overflow-hidden bg-[#080d1b] pt-28 text-white lg:pt-36">
+    <section
+      id="home"
+      data-cosmic-scene="hero"
+      className="relative flex min-h-[96vh] flex-col items-center justify-center overflow-hidden px-5 pb-20 pt-28 text-center text-white lg:px-8"
+    >
+      {/* Subtle radial vignette behind center copy so text stays razor-sharp over the cosmic wave edges */}
       <div
-        className="pointer-events-none absolute inset-0 opacity-30"
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
         style={{
-          backgroundImage:
-            'linear-gradient(rgba(148,163,184,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(148,163,184,0.08) 1px, transparent 1px)',
-          backgroundSize: '48px 48px',
-          maskImage: 'linear-gradient(to bottom, black 35%, transparent 95%)',
+          background:
+            'radial-gradient(ellipse 68% 48% at 50% 50%, rgba(2, 5, 13, 0.72) 0%, rgba(2, 5, 13, 0.25) 68%, transparent 100%)',
         }}
       />
 
-      <div className="relative mx-auto max-w-7xl px-5 pb-16 pt-6 lg:px-8 lg:pb-24">
-        <div className="grid items-stretch gap-12 lg:grid-cols-[1.03fr_0.97fr]">
-          <div className="flex flex-col justify-center">
-            <p className="text-xs font-semibold tracking-[0.16em] text-amber-300 uppercase">
-              {copy.hero.eyebrow}
+      <div className="relative z-10 mx-auto flex max-w-4xl flex-col items-center">
+        {/* Centered Horizontal Brand Lockup matching video opening */}
+        <div className="flex items-center gap-3.5">
+          {!logoFailed && (
+            <img
+              src={AGENCY_CONTACT.logoImage}
+              alt={copy.brand.fullName}
+              referrerPolicy="no-referrer"
+              onError={() => setLogoFailed(true)}
+              className="h-12 w-12 rounded-xl border border-sky-300/35 bg-[#040917] object-cover shadow-[0_0_24px_rgba(56,189,248,0.28)] sm:h-14 sm:w-14"
+            />
+          )}
+          <div className="text-start">
+            <p className="font-display text-lg font-extrabold tracking-[0.14em] text-white uppercase sm:text-xl">
+              {copy.brand.fullName}
             </p>
-
-            <h1
-              className="font-display mt-5 max-w-2xl font-extrabold tracking-tight text-white"
-              style={{
-                fontSize: 'clamp(2.35rem, 4.2vw, 3.85rem)',
-                lineHeight: 1.12,
-                textWrap: 'balance',
-              }}
-            >
-              {copy.hero.headline}
-            </h1>
-
-            <p className="mt-6 max-w-xl text-base leading-relaxed text-slate-300 sm:text-lg">
-              {copy.hero.subheadline}
+            <p className="text-[11px] font-medium tracking-[0.2em] text-sky-300/90 uppercase">
+              {copy.hero.partnerLabel}
             </p>
-
-            <div className="mt-8 flex flex-wrap items-center gap-4">
-              <a
-                href="#contact"
-                onClick={onStartProject}
-                className="inline-flex min-h-[44px] shrink-0 items-center gap-2 whitespace-nowrap rounded-lg bg-blue-600 px-6 py-3 text-sm font-semibold text-white transition-colors duration-150 hover:bg-blue-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400"
-              >
-                <span>{copy.hero.primaryCta}</span>
-                <ArrowUpRight
-                  className={`h-4 w-4 ${isRtl ? '-scale-x-100' : ''}`}
-                  aria-hidden="true"
-                />
-              </a>
-
-              <button
-                type="button"
-                onClick={onOpenAssistant}
-                className="inline-flex min-h-[44px] shrink-0 items-center gap-2 whitespace-nowrap rounded-lg border border-amber-400/35 bg-white/5 px-5 py-3 text-sm font-semibold text-white transition-colors duration-150 hover:border-amber-300 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400"
-              >
-                <span>{copy.hero.secondaryCta}</span>
-                <ArrowRight
-                  className={`h-4 w-4 text-amber-300 ${isRtl ? 'rotate-180' : ''}`}
-                  aria-hidden="true"
-                />
-              </button>
-            </div>
-
-            <div className="mt-10 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-white/10 pt-6 text-xs font-medium tracking-wide text-slate-400">
-              <span>{copy.hero.partnerLabel}</span>
-              <span aria-hidden="true">·</span>
-              <span>{AGENCY_CONTACT.websiteLabel}</span>
-              <span aria-hidden="true">·</span>
-              <span>{copy.hero.trustNote}</span>
-            </div>
           </div>
+        </div>
 
-          <div className="flex flex-col justify-between rounded-2xl border border-amber-400/20 bg-[#0b1328] p-4 sm:p-5">
-            <div className="relative aspect-[16/9] overflow-hidden rounded-xl border border-white/10 bg-[#050914]">
-              {!bannerFailed ? (
-                <img
-                  src={AGENCY_CONTACT.bannerImage}
-                  alt="ANG Digital Agency — Elevating Brands. Inspiring Growth. A Proud Partner of Al Nibras Group"
-                  referrerPolicy="no-referrer"
-                  onError={() => setBannerFailed(true)}
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-[#0f1c3f] to-[#050914] p-6 text-center">
-                  <Compass className="h-10 w-10 text-amber-300" aria-hidden="true" />
-                  <p className="font-display mt-3 text-2xl font-extrabold text-white">
-                    {copy.brand.fullName}
-                  </p>
-                  <p className="mt-1 text-xs tracking-widest text-slate-300 uppercase">
-                    {copy.hero.partnerLabel}
-                  </p>
-                </div>
-              )}
-            </div>
+        {/* Bold Centered Hero Headline */}
+        <h1
+          className="font-display mt-8 max-w-4xl font-extrabold tracking-tight text-white"
+          style={{
+            fontSize: 'clamp(2.55rem, 5.4vw, 4.65rem)',
+            lineHeight: 1.07,
+            textWrap: 'balance',
+          }}
+        >
+          <span className="block">{copy.cosmic.heroHeadlineLead}</span>
+          <span className="ang-gradient-headline mt-1 block">
+            {copy.cosmic.heroHeadlineAccent}
+          </span>
+        </h1>
 
-            <div className="mt-5 flex items-center gap-4 rounded-xl border border-white/10 bg-white/[0.03] p-4">
-              {!logoFailed && (
-                <img
-                  src={AGENCY_CONTACT.logoImage}
-                  alt={copy.brand.fullName}
-                  referrerPolicy="no-referrer"
-                  onError={() => setLogoFailed(true)}
-                  className="h-14 w-14 shrink-0 rounded-xl border border-amber-400/30 bg-[#050914] object-cover"
-                />
-              )}
-              <div className="min-w-0 flex-1">
-                <p className="font-display text-sm font-bold text-white">
-                  {copy.brand.fullName}
-                </p>
-                <p className="mt-0.5 text-xs text-slate-300">
-                  {copy.hero.cardPartnerPrefix}{' '}
-                  <span className="font-semibold text-amber-300">
-                    {copy.brand.partnerName}
-                  </span>
-                </p>
-              </div>
-              <a
-                href="#services"
-                className="shrink-0 whitespace-nowrap rounded-lg border border-white/15 px-3 py-1.5 text-xs font-semibold text-slate-200 transition-colors hover:border-amber-300 hover:text-white"
-              >
-                {copy.hero.cardCapabilitiesCta}
-              </a>
-            </div>
+        <p className="mt-6 max-w-2xl text-base leading-8 text-slate-300 sm:text-lg">
+          {copy.cosmic.heroSubtitle}
+        </p>
 
-            <div className="mt-4 flex items-center justify-between border-t border-white/10 pt-4 text-xs text-slate-400">
-              <span>{copy.hero.cardFooterLeft}</span>
-              <span className="font-semibold text-amber-300">{AGENCY_CONTACT.websiteLabel}</span>
-            </div>
-          </div>
+        {/* Video-style Twin Rounded Cosmic Action Buttons */}
+        <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
+          <a
+            href="#contact"
+            onClick={(e) => {
+              e.preventDefault();
+              onStartProject();
+            }}
+            className="ang-cosmic-btn-primary group inline-flex min-h-[50px] shrink-0 items-center gap-3 whitespace-nowrap rounded-full py-2 pe-2.5 ps-6 text-sm font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300"
+          >
+            <span>{copy.hero.primaryCta}</span>
+            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-sky-300/50 bg-sky-400/15 text-sky-200 transition-transform duration-200 group-hover:translate-x-0.5">
+              <ArrowRight
+                className={`h-4 w-4 ${isRtl ? 'rotate-180' : ''}`}
+                aria-hidden="true"
+              />
+            </span>
+          </a>
+
+          <button
+            type="button"
+            onClick={onOpenAssistant}
+            className="ang-cosmic-btn-secondary inline-flex min-h-[50px] shrink-0 items-center gap-2.5 whitespace-nowrap rounded-full px-7 py-3 text-sm font-semibold text-slate-100 transition-all duration-200 hover:-translate-y-0.5 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400"
+          >
+            <span>{copy.hero.secondaryCta}</span>
+          </button>
+        </div>
+
+        {/* Clean Unboxed Alliance & Domain Metadata */}
+        <div className="mt-12 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-medium tracking-wider text-slate-400">
+          <span className="text-slate-300">{copy.hero.eyebrow}</span>
+          <span aria-hidden="true" className="text-sky-400/50">
+            ·
+          </span>
+          <span className="font-mono text-sky-200/80">{AGENCY_CONTACT.websiteLabel}</span>
         </div>
       </div>
 
-      <div className="border-t border-white/10 bg-[#0b1224]">
-        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-4 px-5 py-5 sm:grid-cols-3 lg:grid-cols-5 lg:px-8">
-          {copy.hero.capabilityStrip.map((item) => (
-            <div
-              key={item}
-              className="text-center text-xs font-medium tracking-wide text-slate-300"
-            >
-              {item}
-            </div>
-          ))}
-        </div>
-      </div>
+      {/* Subtle scroll guide anchored cleanly near bottom wave */}
+      <a
+        href="#dna-metrics"
+        aria-label="Scroll to agency metrics"
+        className="absolute bottom-6 start-1/2 z-10 grid h-11 w-11 -translate-x-1/2 place-items-center rounded-full border border-sky-300/25 bg-[#030816]/80 text-sky-300 transition-colors hover:border-sky-300/60 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300"
+      >
+        <ChevronDown className="h-5 w-5" aria-hidden="true" />
+      </a>
     </section>
   );
 }

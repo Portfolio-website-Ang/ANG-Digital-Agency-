@@ -379,12 +379,22 @@ export function StrategyAssistant({
     );
 
   return (
-    <section id="assistant" className="border-t border-slate-200 bg-[#080d1b] py-24 text-white">
-      <ScrollReveal className="mx-auto max-w-7xl px-5 lg:px-8">
+    <section
+      id="assistant"
+      className="bg-ang-section-deep relative overflow-hidden border-t border-white/[0.08] py-24 text-white"
+    >
+      <div
+        className="pointer-events-none absolute inset-x-0 top-0 h-80 opacity-45"
+        style={{
+          background:
+            'radial-gradient(ellipse 65% 55% at 75% 0%, rgba(59,130,246,0.18), transparent 72%)',
+        }}
+      />
+      <div className="relative mx-auto max-w-7xl px-5 lg:px-8">
         <div className="grid gap-10 lg:grid-cols-[0.42fr_0.58fr]">
-          <div className="flex flex-col justify-between">
+          <ScrollReveal className="flex flex-col justify-between" distancePx={24}>
             <div>
-              <p className="text-xs font-bold tracking-[0.16em] text-blue-300 uppercase">
+              <p className="text-xs font-bold tracking-[0.18em] text-amber-300 uppercase">
                 {copy.assistant.eyebrow}
               </p>
               <h2
@@ -408,11 +418,11 @@ export function StrategyAssistant({
                       type="button"
                       onClick={() => void sendMessage(item.prompt)}
                       disabled={isStreaming}
-                      className="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-start text-xs font-medium text-slate-200 transition-colors hover:border-blue-400/50 hover:bg-white/[0.08] disabled:opacity-50"
+                      className="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-start text-xs font-medium text-slate-200 transition-colors hover:border-amber-300/45 hover:bg-white/[0.08] disabled:opacity-50"
                     >
                       <span>{item.label}</span>
                       <ArrowUp
-                        className={`h-3.5 w-3.5 shrink-0 text-blue-300 ${
+                        className={`h-3.5 w-3.5 shrink-0 text-amber-300 ${
                           isRtl ? '-rotate-45' : 'rotate-45'
                         }`}
                         aria-hidden="true"
@@ -473,17 +483,18 @@ export function StrategyAssistant({
                   <button
                     type="button"
                     onClick={onOpenLogin}
-                    className="shrink-0 whitespace-nowrap rounded-lg bg-gradient-to-r from-amber-400 to-amber-500 px-3.5 py-2 text-xs font-bold text-slate-950 transition-opacity hover:opacity-95"
+                    className="shrink-0 whitespace-nowrap rounded-lg bg-gradient-to-r from-amber-400 to-amber-500 px-3.5 py-2 text-xs font-bold text-slate-950 transition-all hover:brightness-105"
                   >
                     {copy.assistant.clientLogin}
                   </button>
                 </div>
               )}
             </div>
-          </div>
+          </ScrollReveal>
 
-          <div className="flex h-[560px] flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#0e172f]">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-5 py-4">
+          <ScrollReveal delayMs={130} distancePx={26}>
+            <div className="ang-card flex h-[560px] flex-col overflow-hidden rounded-2xl shadow-[0_24px_60px_rgba(3,6,15,0.6)]">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-[#070c1b]/90 px-5 py-4">
               <div className="flex items-center gap-2.5">
                 <Bot className="h-5 w-5 text-blue-400" aria-hidden="true" />
                 <div>
@@ -567,7 +578,11 @@ export function StrategyAssistant({
                       </p>
                       {turn.role === 'assistant' && turn.model && (
                         <p className="mt-2 text-[11px] font-medium text-slate-400">
-                          {turn.model}
+                          {turn.model === 'gemini-4-hydrogen'
+                            ? 'Gemini Flash (Free) · Deep Thinking'
+                            : turn.model === 'gemini-3.1-flash-lite'
+                              ? 'Gemini Flash Lite (Free)'
+                              : turn.model}
                         </p>
                       )}
                     </div>
@@ -615,6 +630,7 @@ export function StrategyAssistant({
               <input
                 id="strategy-chat-input"
                 type="text"
+                maxLength={4000}
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder={copy.assistant.inputPlaceholder}
@@ -629,9 +645,10 @@ export function StrategyAssistant({
                 <span>{copy.assistant.send}</span>
               </button>
             </form>
-          </div>
+            </div>
+          </ScrollReveal>
         </div>
-      </ScrollReveal>
+      </div>
     </section>
   );
 }

@@ -1,42 +1,198 @@
-import React, { useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { FirebaseProvider } from './context/FirebaseContext';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import { ScrollProgressBar } from './components/ScrollProgressBar';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
-import { ServicesAndAbout } from './components/ServicesAndAbout';
-import { FaqAccordion } from './components/FaqAccordion';
-import { WorkAndProcess } from './components/WorkAndProcess';
-import { ClientTestimonials } from './components/ClientTestimonials';
-import { StrategyAssistant } from './components/StrategyAssistant';
-import { ContactAndPortal } from './components/ContactAndPortal';
-import { ClientLoginModal } from './components/ClientLoginModal';
-import { NewsletterSignup } from './components/NewsletterSignup';
-import { AGENCY_CONTACT, ServiceOption, ShowcaseProject } from './data/agencyData';
+import { HelixMetricsSection } from './components/HelixMetricsSection';
+import { OceanStatementSection } from './components/OceanStatementSection';
+import { StackedCapabilityDeck } from './components/StackedCapabilityDeck';
+import { GalaxyShowcaseSection } from './components/GalaxyShowcaseSection';
+import { ServiceOption, ShowcaseProject } from './data/agencyData';
+
+const CosmicParticleCanvas = lazy(() =>
+  import('./components/CosmicParticleCanvas').then((m) => ({
+    default: m.CosmicParticleCanvas,
+  }))
+);
+
+const AgencyShowcasePage = lazy(() =>
+  import('./components/AgencyShowcasePage').then((m) => ({
+    default: m.AgencyShowcasePage,
+  }))
+);
+
+const ClientLoginModal = lazy(() =>
+  import('./components/ClientLoginModal').then((m) => ({
+    default: m.ClientLoginModal,
+  }))
+);
+
+type ActivePage = 'cosmic' | 'agency';
+
+const AGENCY_SECTION_IDS = new Set([
+  'agency',
+  'agency-top',
+  'client-dashboard',
+  'services',
+  'about',
+  'work',
+  'process',
+  'faq',
+  'testimonials',
+  'assistant',
+  'assistant-banner',
+  'contact',
+  'insights',
+]);
+
+function getInitialPageFromHash(): ActivePage {
+  if (typeof window === 'undefined') return 'cosmic';
+  const hash = window.location.hash.replace(/^#/, '');
+  return AGENCY_SECTION_IDS.has(hash) ? 'agency' : 'cosmic';
+}
 
 function AgencyExperience() {
   const { copy } = useLanguage();
+  const [activePage, setActivePage] = useState<ActivePage>(getInitialPageFromHash);
+  const [pendingSectionId, setPendingSectionId] = useState<string | null>(() => {
+    if (typeof window === 'undefined') return null;
+    const hash = window.location.hash.replace(/^#/, '');
+    return hash && hash !== 'agency' && AGENCY_SECTION_IDS.has(hash) ? hash : null;
+  });
   const [selectedService, setSelectedService] = useState<ServiceOption | ''>('');
   const [prefilledDetails, setPrefilledDetails] = useState<string>('');
   const [loginModalOpen, setLoginModalOpen] = useState(false);
-  const [footerLogoFailed, setFooterLogoFailed] = useState(false);
   const [assistantPrompt, setAssistantPrompt] = useState<{
     text: string;
     serviceContext?: string;
     nonce: number;
   } | null>(null);
 
-  const scrollToSection = (id: string) => {
+  const scrollToElementById = useCallback((id: string) => {
     const el = document.getElementById(id);
     if (el) {
       el.scrollIntoView({ behavior: 'smooth' });
+      return true;
     }
-  };
+    return false;
+  }, []);
+
+  // Sync browser back/forward hash navigation
+  useEffect(() => {
+    const handleHashChange = () => {
+      const hash = window.location.hash.replace(/^#/, '');
+      if (AGENCY_SECTION_IDS.has(hash)) {
+        setActivePage('agency');
+        if (hash !== 'agency') {
+          setPendingSectionId(hash);
+        } else {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      } else {
+        setActivePage('cosmic');
+        if (hash && hash !== 'home') {
+          setPendingSectionId(hash);
+        } else {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }
+    };
+
+    window.addEventListener('hashchange', handleHashChange);
+    return () => window.removeEventListener('hashchange', handleHashChange);
+  }, []);
+
+  // Complete deferred section scroll right after lazy-loaded target page mounts
+  useEffect(() => {
+    if (!pendingSectionId) return;
+    let attempts = 0;
+    let timerId = 0;
+
+    const tryScroll = () => {
+      if (scrollToElementById(pendingSectionId) || attempts >= 12) {
+        setPendingSectionId(null);
+        return;
+      }
+      attempts += 1;
+      timerId = window.setTimeout(tryScroll, 80);
+    };
+
+    const frameId = window.requestAnimationFrame(tryScroll);
+
+    return () => {
+      window.cancelAnimationFrame(frameId);
+      window.clearTimeout(timerId);
+    };
+  }, [activePage, pendingSectionId, scrollToElementById]);
+
+  const navigateToAgency = useCallback(
+    (sectionId?: string) => {
+      const targetHash = sectionId ? `#${sectionId}` : '#agency';
+      if (window.location.hash !== targetHash) {
+        window.history.pushState(null, '', targetHash);
+      }
+
+      if (activePage === 'agency') {
+        if (sectionId) {
+          scrollToElementById(sectionId);
+        } else {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        return;
+      }
+
+      setActivePage('agency');
+      if (sectionId) {
+        setPendingSectionId(sectionId);
+      } else {
+        window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+      }
+    },
+    [activePage, scrollToElementById]
+  );
+
+  const navigateToCosmic = useCallback(() => {
+    if (window.location.hash && window.location.hash !== '#home') {
+      window.history.pushState(null, '', '#home');
+    }
+    if (activePage === 'cosmic') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    setActivePage('cosmic');
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  }, [activePage]);
+
+  const handleSelectPage = useCallback(
+    (page: ActivePage) => {
+      if (page === 'agency') {
+        navigateToAgency();
+      } else {
+        navigateToCosmic();
+      }
+    },
+    [navigateToAgency, navigateToCosmic]
+  );
+
+  const handleNavigateSection = useCallback(
+    (sectionId: string) => {
+      if (AGENCY_SECTION_IDS.has(sectionId)) {
+        navigateToAgency(sectionId);
+      } else if (activePage === 'cosmic') {
+        scrollToElementById(sectionId);
+      } else {
+        setActivePage('cosmic');
+        setPendingSectionId(sectionId);
+      }
+    },
+    [activePage, navigateToAgency, scrollToElementById]
+  );
 
   const handleSelectService = (service: ServiceOption) => {
     setSelectedService(service);
-    scrollToSection('contact');
+    navigateToAgency('contact');
   };
 
   const handleConsultService = (service: ServiceOption) => {
@@ -46,7 +202,7 @@ function AgencyExperience() {
       serviceContext: service,
       nonce: Date.now(),
     });
-    scrollToSection('assistant');
+    navigateToAgency('assistant');
   };
 
   const handleConsultProject = (project: ShowcaseProject) => {
@@ -55,134 +211,99 @@ function AgencyExperience() {
       serviceContext: project.recommendedService,
       nonce: Date.now(),
     });
-    scrollToSection('assistant');
+    navigateToAgency('assistant');
   };
 
   const handleApplyToEnquiry = (summary: string) => {
     setPrefilledDetails(summary);
-    scrollToSection('contact');
+    navigateToAgency('contact');
   };
 
   return (
-    <div className="min-h-screen bg-white text-slate-900">
-      <ScrollProgressBar />
-      <Navbar
-        onOpenLogin={() => setLoginModalOpen(true)}
-        onPortalClick={() => scrollToSection('contact')}
-      />
+    <div
+      className={`relative min-h-screen ${
+        activePage === 'agency' ? 'bg-[#030508]' : 'bg-[#02050d]'
+      } text-slate-100`}
+    >
+      {/* Mount the 5-Act 3D WebGL Particle Engine only on Page 1 for zero overhead on Page 2 */}
+      {activePage === 'cosmic' && (
+        <Suspense fallback={null}>
+          <CosmicParticleCanvas />
+        </Suspense>
+      )}
 
-      <main>
-        <HeroSection
-          onStartProject={() => scrollToSection('contact')}
-          onOpenAssistant={() => scrollToSection('assistant')}
-        />
-
-        <ServicesAndAbout
-          onSelectService={handleSelectService}
-          onConsultService={handleConsultService}
-        />
-
-        <FaqAccordion
-          onContactClick={() => scrollToSection('contact')}
-          onConsultClick={() => scrollToSection('assistant')}
-        />
-
-        <WorkAndProcess
-          onSelectService={handleSelectService}
-          onConsultProject={handleConsultProject}
-        />
-
-        <ClientTestimonials onSelectService={handleSelectService} />
-
-        <StrategyAssistant
-          externalPrompt={assistantPrompt}
-          onApplyToEnquiry={handleApplyToEnquiry}
+      <div className="relative z-10">
+        <ScrollProgressBar />
+        <Navbar
+          activePage={activePage}
+          onSelectPage={handleSelectPage}
+          onNavigateSection={handleNavigateSection}
           onOpenLogin={() => setLoginModalOpen(true)}
+          onPortalClick={() => navigateToAgency('client-dashboard')}
         />
 
-        <ContactAndPortal
-          selectedService={selectedService}
-          prefilledDetails={prefilledDetails}
-          onOpenLogin={() => setLoginModalOpen(true)}
-        />
-      </main>
+        {activePage === 'cosmic' ? (
+          <main>
+            {/* Act 1: Cosmic Particle Waves Hero */}
+            <HeroSection
+              onStartProject={() => navigateToAgency('contact')}
+              onOpenAssistant={() => navigateToAgency('assistant')}
+            />
 
-      <footer className="border-t border-white/10 bg-[#080d1b] py-14 text-slate-400">
-        <div className="mx-auto max-w-7xl px-5 lg:px-8">
-          <div className="grid items-start gap-10 border-b border-white/10 pb-10 lg:grid-cols-[0.9fr_1.1fr]">
-            <div className="space-y-5">
-              <div className="flex items-center gap-3.5">
-                {!footerLogoFailed && (
-                  <img
-                    src={AGENCY_CONTACT.logoImage}
-                    alt={copy.brand.fullName}
-                    referrerPolicy="no-referrer"
-                    onError={() => setFooterLogoFailed(true)}
-                    className="h-12 w-12 rounded-lg border border-amber-400/30 bg-[#050914] object-cover"
-                  />
-                )}
-                <div>
-                  <a
-                    href="#home"
-                    className="font-display text-xl font-extrabold tracking-tight text-white"
-                  >
-                    {copy.brand.fullName}
-                  </a>
-                  <p className="mt-1 text-xs text-slate-400">
-                    {copy.footer.taglinePrefix} {copy.brand.partnerName}
-                  </p>
-                </div>
+            {/* Act 2: 3D Rotating DNA Helix + Orbiting Perspective Metrics */}
+            <HelixMetricsSection />
+
+            {/* Act 3: Rolling 3D Particle Ocean Horizon Statement */}
+            <OceanStatementSection
+              onExploreCapabilities={() => scrollToElementById('capability-deck')}
+              onStartProject={() => navigateToAgency('contact')}
+            />
+
+            {/* Act 4: Interactive 3D Stacked Capability Deck + Vertical Progress Rail */}
+            <StackedCapabilityDeck
+              onSelectService={handleSelectService}
+              onConsultService={handleConsultService}
+            />
+
+            {/* Act 5: Rotating 3D Spiral Galaxy Vortex Showcase + Next Page Gateway */}
+            <GalaxyShowcaseSection
+              onStartProject={() => navigateToAgency('contact')}
+              onOpenAssistant={() => navigateToAgency('assistant')}
+              onOpenAgencyPage={() => navigateToAgency()}
+            />
+          </main>
+        ) : (
+          <Suspense
+            fallback={
+              <div className="flex min-h-screen items-center justify-center bg-[#030508] pt-20 text-sm text-slate-400">
+                Loading ANG Digital Agency...
               </div>
+            }
+          >
+            <AgencyShowcasePage
+              selectedService={selectedService}
+              prefilledDetails={prefilledDetails}
+              assistantPrompt={assistantPrompt}
+              onSelectService={handleSelectService}
+              onConsultService={handleConsultService}
+              onConsultProject={handleConsultProject}
+              onApplyToEnquiry={handleApplyToEnquiry}
+              onOpenLogin={() => setLoginModalOpen(true)}
+              onBackToCosmic={navigateToCosmic}
+            />
+          </Suspense>
+        )}
+      </div>
 
-              <p className="max-w-md text-sm leading-7 text-slate-300">
-                {copy.footer.summary}
-              </p>
-
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-slate-300">
-                <a
-                  href={`mailto:${AGENCY_CONTACT.email}`}
-                  dir="ltr"
-                  className="font-medium transition-colors hover:text-white"
-                >
-                  {AGENCY_CONTACT.email}
-                </a>
-                <span aria-hidden="true" className="text-slate-600">
-                  ·
-                </span>
-                <span>{AGENCY_CONTACT.websiteLabel}</span>
-              </div>
-            </div>
-
-            <NewsletterSignup />
-          </div>
-
-          <div className="flex flex-col items-center justify-between gap-4 pt-7 text-center sm:flex-row sm:text-start">
-            <nav
-              className="flex flex-wrap justify-center gap-6 text-xs font-medium"
-              aria-label={copy.footer.navAria}
-            >
-              {copy.footer.navLinks.map((link) => (
-                <a
-                  key={link.href}
-                  className="transition-colors hover:text-white"
-                  href={link.href}
-                >
-                  {link.label}
-                </a>
-              ))}
-            </nav>
-
-            <p className="text-xs text-slate-500">
-              © {new Date().getFullYear()} {copy.footer.rights}
-            </p>
-          </div>
-        </div>
-      </footer>
-
-      <ClientLoginModal
-        isOpen={loginModalOpen}
-        onClose={() => setLoginModalOpen(false)}
-      />
+      {loginModalOpen && (
+        <Suspense fallback={null}>
+          <ClientLoginModal
+            isOpen={loginModalOpen}
+            onClose={() => setLoginModalOpen(false)}
+            onAuthSuccess={() => navigateToAgency('client-dashboard')}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

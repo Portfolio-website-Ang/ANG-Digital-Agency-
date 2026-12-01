@@ -270,32 +270,43 @@ export function ContactAndPortal({
   };
 
   return (
-    <section id="contact" className="bg-slate-50 py-24">
-      <ScrollReveal className="mx-auto max-w-7xl px-5 lg:px-8">
+    <section
+      id="contact"
+      className="bg-ang-section-alt relative overflow-hidden border-t border-white/[0.08] py-24 text-white"
+    >
+      <div
+        className="pointer-events-none absolute inset-x-0 top-0 h-80 opacity-45"
+        style={{
+          background:
+            'radial-gradient(ellipse 65% 55% at 50% 0%, rgba(245,158,11,0.12), transparent 72%)',
+        }}
+      />
+
+      <div className="relative mx-auto max-w-7xl px-5 lg:px-8">
         <div className="grid gap-12 lg:grid-cols-[0.85fr_1.15fr]">
-          <div className="flex flex-col justify-between">
+          <ScrollReveal className="flex flex-col justify-between" distancePx={24}>
             <div>
-              <p className="text-xs font-bold tracking-[0.16em] text-blue-700 uppercase">
+              <p className="text-xs font-bold tracking-[0.18em] text-amber-300 uppercase">
                 {copy.contact.eyebrow}
               </p>
               <h2
-                className="font-display mt-3 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-5xl"
+                className="font-display ang-gradient-headline mt-3 text-3xl font-extrabold tracking-tight sm:text-5xl"
                 style={{ textWrap: 'balance' }}
               >
                 {copy.contact.headline}
               </h2>
-              <p className="mt-5 max-w-md text-base leading-8 text-slate-600">
+              <p className="mt-5 max-w-md text-base leading-8 text-slate-300">
                 {copy.contact.subtitle}
               </p>
 
-              <div className="mt-10 space-y-6 border-t border-slate-200 pt-8">
+              <div className="mt-10 space-y-6 border-t border-white/10 pt-8">
                 <div>
-                  <p className="text-xs font-bold tracking-widest text-slate-500 uppercase">
+                  <p className="text-xs font-bold tracking-widest text-slate-400 uppercase">
                     {copy.contact.directEmailLabel}
                   </p>
                   <a
                     href={`mailto:${AGENCY_CONTACT.email}`}
-                    className="mt-1.5 inline-block text-lg font-bold text-slate-900 transition-colors hover:text-blue-700"
+                    className="mt-1.5 inline-block text-lg font-bold text-white transition-colors hover:text-amber-300"
                     dir="ltr"
                   >
                     {AGENCY_CONTACT.email}
@@ -303,23 +314,46 @@ export function ContactAndPortal({
                 </div>
 
                 <div>
-                  <p className="text-xs font-bold tracking-widest text-slate-500 uppercase">
+                  <p className="text-xs font-bold tracking-widest text-slate-400 uppercase">
+                    {language === 'ar' ? 'فيسبوك الرسمي' : 'Official Facebook Page'}
+                  </p>
+                  <a
+                    href={AGENCY_CONTACT.facebookUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-1.5 inline-flex items-center gap-2 text-base font-bold text-[#35c2ee] transition-colors hover:text-white"
+                    dir="ltr"
+                  >
+                    <svg
+                      className="h-4 w-4 shrink-0 fill-current"
+                      viewBox="0 0 24 24"
+                      aria-hidden="true"
+                    >
+                      <path d="M22 12.06C22 6.5 17.52 2 12 2S2 6.5 2 12.06c0 5.02 3.66 9.18 8.44 9.94v-7.03H7.9v-2.91h2.54V9.85c0-2.52 1.49-3.91 3.78-3.91 1.09 0 2.24.2 2.24.2v2.47h-1.26c-1.24 0-1.63.78-1.63 1.57v1.88h2.78l-.44 2.91h-2.34V22c4.78-.76 8.43-4.92 8.43-9.94Z" />
+                    </svg>
+                    <span>{AGENCY_CONTACT.facebookHandle}</span>
+                    <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  </a>
+                </div>
+
+                <div>
+                  <p className="text-xs font-bold tracking-widest text-slate-400 uppercase">
                     {copy.contact.allianceLabel}
                   </p>
-                  <p className="mt-1.5 text-sm font-medium text-slate-700">
+                  <p className="mt-1.5 text-sm font-medium text-slate-300">
                     {copy.contact.allianceValue}
                   </p>
                 </div>
               </div>
             </div>
 
-            <div className="mt-10 rounded-2xl border border-slate-200 bg-white p-6">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+            <div className="ang-card mt-10 rounded-2xl p-6">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
                 <div>
-                  <p className="font-display text-base font-bold text-slate-900">
+                  <p className="font-display text-base font-bold text-white">
                     {copy.contact.portalTitle}
                   </p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-slate-400">
                     {user
                       ? `${copy.contact.portalSignedInPrefix} ${user.email}`
                       : copy.contact.portalGuestSubtitle}
@@ -330,7 +364,7 @@ export function ContactAndPortal({
                   <button
                     type="button"
                     onClick={() => void signOutUser()}
-                    className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50"
+                    className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-white/15 bg-white/[0.04] px-3 py-1.5 text-xs font-semibold text-slate-200 transition-colors hover:bg-white/10"
                   >
                     <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>{copy.contact.signOut}</span>
@@ -339,7 +373,7 @@ export function ContactAndPortal({
                   <button
                     type="button"
                     onClick={onOpenLogin}
-                    className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-blue-700"
+                    className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-gradient-to-r from-amber-400 to-amber-500 px-3.5 py-2 text-xs font-bold text-slate-950 transition-all hover:brightness-105"
                   >
                     <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>{copy.contact.clientLogin}</span>
@@ -348,16 +382,16 @@ export function ContactAndPortal({
               </div>
 
               {authError && (
-                <p className="mt-3 text-xs text-red-700">{authError}</p>
+                <p className="mt-3 text-xs text-red-300">{authError}</p>
               )}
 
               {user && isAdmin && (
-                <div className="mt-3 flex items-center justify-between border-b border-slate-100 pb-3 text-xs">
-                  <span className="font-semibold text-blue-700">{copy.contact.adminView}</span>
+                <div className="mt-3 flex items-center justify-between border-b border-white/10 pb-3 text-xs">
+                  <span className="font-semibold text-amber-300">{copy.contact.adminView}</span>
                   <button
                     type="button"
                     onClick={() => setViewAllAdmin((prev) => !prev)}
-                    className="font-semibold text-slate-700 underline hover:text-slate-900"
+                    className="font-semibold text-blue-300 underline hover:text-blue-200"
                   >
                     {viewAllAdmin ? copy.contact.showMyBriefs : copy.contact.showAllBriefs}
                   </button>
@@ -365,12 +399,12 @@ export function ContactAndPortal({
               )}
 
               {portalError && (
-                <p className="mt-3 text-xs text-red-700">{portalError}</p>
+                <p className="mt-3 text-xs text-red-300">{portalError}</p>
               )}
 
               {user ? (
                 enquiries.length === 0 ? (
-                  <p className="mt-4 text-xs leading-relaxed text-slate-500">
+                  <p className="mt-4 text-xs leading-relaxed text-slate-400">
                     {copy.contact.noSavedBriefs}
                   </p>
                 ) : (
@@ -378,17 +412,17 @@ export function ContactAndPortal({
                     {enquiries.map((item) => (
                       <li
                         key={item.id}
-                        className="rounded-xl border border-slate-200 bg-slate-50 p-4"
+                        className="rounded-xl border border-white/10 bg-[#060b18]/80 p-4"
                       >
                         <div className="flex items-start justify-between gap-3">
                           <div>
-                            <p className="text-sm font-bold text-slate-900">
+                            <p className="text-sm font-bold text-white">
                               {copy.servicesSection.serviceLabels[item.serviceType] ||
                                 item.serviceType}
                             </p>
-                            <p className="mt-0.5 text-xs text-slate-500">
+                            <p className="mt-0.5 text-xs text-slate-400">
                               {item.businessName || item.fullName} · {copy.contact.statusLabel}:{' '}
-                              <span className="font-semibold text-slate-800">
+                              <span className="font-semibold text-amber-300">
                                 {copy.contact.statuses[item.status]}
                               </span>
                             </p>
@@ -405,7 +439,7 @@ export function ContactAndPortal({
                                     e.target.value as 'submitted' | 'in_review' | 'archived'
                                   )
                                 }
-                                className="rounded border border-slate-300 bg-white px-2 py-1 text-xs font-medium text-slate-700"
+                                className="rounded border border-white/15 bg-[#0c142a] px-2 py-1 text-xs font-medium text-slate-200"
                               >
                                 <option value="submitted">{copy.contact.statuses.submitted}</option>
                                 <option value="in_review">{copy.contact.statuses.in_review}</option>
@@ -418,7 +452,7 @@ export function ContactAndPortal({
                                 onClick={() => void handleArchiveEnquiry(item.id)}
                                 title={copy.contact.archiveAria}
                                 aria-label={copy.contact.archiveAria}
-                                className="grid h-8 w-8 place-items-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:text-slate-900"
+                                className="grid h-8 w-8 place-items-center rounded-lg border border-white/15 bg-white/[0.04] text-slate-300 hover:bg-white/10 hover:text-white"
                               >
                                 <Archive className="h-3.5 w-3.5" aria-hidden="true" />
                               </button>
@@ -428,13 +462,13 @@ export function ContactAndPortal({
                               onClick={() => void handleDeleteEnquiry(item.id)}
                               title={copy.contact.deleteAria}
                               aria-label={copy.contact.deleteAria}
-                              className="grid h-8 w-8 place-items-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:text-red-700"
+                              className="grid h-8 w-8 place-items-center rounded-lg border border-white/15 bg-white/[0.04] text-slate-300 hover:border-red-400/40 hover:text-red-300"
                             >
                               <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                             </button>
                           </div>
                         </div>
-                        <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-slate-600">
+                        <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-slate-300">
                           {item.details}
                         </p>
                       </li>
@@ -443,34 +477,37 @@ export function ContactAndPortal({
                 )
               ) : (
                 <div className="mt-4 space-y-3">
-                  <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl border border-slate-200 bg-[#050914]">
+                  <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl border border-white/10 bg-[#050914]">
                     <img
                       src={AGENCY_CONTACT.loginBannerImage}
                       alt="ANG Digital Agency Client Portal — Elevating Brands. Inspiring Growth."
                       referrerPolicy="no-referrer"
+                      loading="lazy"
+                      decoding="async"
                       className="h-full w-full object-cover"
                     />
                   </div>
-                  <p className="text-xs leading-relaxed text-slate-500">
+                  <p className="text-xs leading-relaxed text-slate-400">
                     {copy.contact.guestPortalNote}
                   </p>
                 </div>
               )}
             </div>
-          </div>
+          </ScrollReveal>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-9">
-            <h3 className="font-display text-2xl font-extrabold text-slate-900">
+          <ScrollReveal delayMs={130} distancePx={26}>
+            <div className="ang-card-featured rounded-2xl p-6 shadow-[0_24px_70px_rgba(3,6,15,0.65)] sm:p-9">
+            <h3 className="font-display text-2xl font-extrabold text-white">
               {copy.contact.formTitle}
             </h3>
-            <p className="mt-1.5 text-sm text-slate-500">{copy.contact.formRequiredNote}</p>
+            <p className="mt-1.5 text-sm text-slate-400">{copy.contact.formRequiredNote}</p>
 
             <form onSubmit={handleSubmit} className="mt-7 space-y-5" noValidate>
               <div className="grid gap-5 sm:grid-cols-2">
                 <div>
                   <label
                     htmlFor="enquiry-name"
-                    className="mb-2 block text-sm font-semibold text-slate-700"
+                    className="mb-2 block text-sm font-semibold text-slate-200"
                   >
                     {copy.contact.fullNameLabel}
                   </label>
@@ -479,17 +516,18 @@ export function ContactAndPortal({
                     name="fullName"
                     type="text"
                     required
+                    maxLength={120}
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder={copy.contact.fullNamePlaceholder}
-                    className="min-h-[44px] w-full rounded-lg border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-900 outline-none transition-colors focus:border-blue-600 focus:bg-white"
+                    className="min-h-[46px] w-full rounded-lg border border-white/15 bg-[#060b18]/90 px-4 py-2.5 text-sm text-white placeholder:text-slate-500 outline-none transition-colors focus:border-blue-400 focus:bg-[#081024]"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="enquiry-email"
-                    className="mb-2 block text-sm font-semibold text-slate-700"
+                    className="mb-2 block text-sm font-semibold text-slate-200"
                   >
                     {copy.contact.emailLabel}
                   </label>
@@ -498,11 +536,12 @@ export function ContactAndPortal({
                     name="email"
                     type="email"
                     required
+                    maxLength={180}
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder={copy.contact.emailPlaceholder}
                     dir="ltr"
-                    className="min-h-[44px] w-full rounded-lg border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-900 outline-none transition-colors focus:border-blue-600 focus:bg-white"
+                    className="min-h-[46px] w-full rounded-lg border border-white/15 bg-[#060b18]/90 px-4 py-2.5 text-sm text-white placeholder:text-slate-500 outline-none transition-colors focus:border-blue-400 focus:bg-[#081024]"
                   />
                 </div>
               </div>
@@ -511,7 +550,7 @@ export function ContactAndPortal({
                 <div>
                   <label
                     htmlFor="enquiry-business"
-                    className="mb-2 block text-sm font-semibold text-slate-700"
+                    className="mb-2 block text-sm font-semibold text-slate-200"
                   >
                     {copy.contact.businessLabel}
                   </label>
@@ -519,17 +558,18 @@ export function ContactAndPortal({
                     id="enquiry-business"
                     name="businessName"
                     type="text"
+                    maxLength={120}
                     value={businessName}
                     onChange={(e) => setBusinessName(e.target.value)}
                     placeholder={copy.contact.businessPlaceholder}
-                    className="min-h-[44px] w-full rounded-lg border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-900 outline-none transition-colors focus:border-blue-600 focus:bg-white"
+                    className="min-h-[46px] w-full rounded-lg border border-white/15 bg-[#060b18]/90 px-4 py-2.5 text-sm text-white placeholder:text-slate-500 outline-none transition-colors focus:border-blue-400 focus:bg-[#081024]"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="enquiry-service"
-                    className="mb-2 block text-sm font-semibold text-slate-700"
+                    className="mb-2 block text-sm font-semibold text-slate-200"
                   >
                     {copy.contact.serviceLabel}
                   </label>
@@ -539,11 +579,13 @@ export function ContactAndPortal({
                     required
                     value={serviceType}
                     onChange={(e) => setServiceType(e.target.value as ServiceOption)}
-                    className="min-h-[44px] w-full rounded-lg border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-900 outline-none transition-colors focus:border-blue-600 focus:bg-white"
+                    className="min-h-[46px] w-full rounded-lg border border-white/15 bg-[#060b18]/90 px-4 py-2.5 text-sm text-white outline-none transition-colors focus:border-blue-400 focus:bg-[#081024]"
                   >
-                    <option value="">{copy.contact.chooseService}</option>
+                    <option value="" className="bg-[#080d1b] text-slate-300">
+                      {copy.contact.chooseService}
+                    </option>
                     {SERVICE_OPTIONS.map((option) => (
-                      <option key={option} value={option}>
+                      <option key={option} value={option} className="bg-[#080d1b] text-white">
                         {copy.servicesSection.serviceLabels[option]}
                       </option>
                     ))}
@@ -554,7 +596,7 @@ export function ContactAndPortal({
               <div>
                 <label
                   htmlFor="enquiry-details"
-                  className="mb-2 block text-sm font-semibold text-slate-700"
+                  className="mb-2 block text-sm font-semibold text-slate-200"
                 >
                   {copy.contact.detailsLabel}
                 </label>
@@ -563,17 +605,18 @@ export function ContactAndPortal({
                   name="details"
                   rows={5}
                   required
+                  maxLength={3000}
                   value={details}
                   onChange={(e) => setDetails(e.target.value)}
                   placeholder={copy.contact.detailsPlaceholder}
-                  className="w-full resize-y rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition-colors focus:border-blue-600 focus:bg-white"
+                  className="w-full resize-y rounded-lg border border-white/15 bg-[#060b18]/90 px-4 py-3 text-sm text-white placeholder:text-slate-500 outline-none transition-colors focus:border-blue-400 focus:bg-[#081024]"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={submitting}
-                className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-lg bg-blue-700 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+                className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-blue-600 via-blue-500 to-indigo-600 px-6 py-3 text-sm font-bold text-white shadow-[0_14px_34px_rgba(37,99,235,0.3)] transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400"
               >
                 <span>{submitting ? copy.contact.submitting : copy.contact.submitButton}</span>
                 <ArrowUpRight
@@ -587,18 +630,18 @@ export function ContactAndPortal({
                   role={submitStatus.type === 'error' ? 'alert' : 'status'}
                   className={`flex items-start gap-2.5 rounded-xl border px-4 py-3 text-xs leading-relaxed ${
                     submitStatus.type === 'success'
-                      ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
-                      : 'border-red-200 bg-red-50 text-red-900'
+                      ? 'border-emerald-400/30 bg-emerald-950/60 text-emerald-100'
+                      : 'border-red-400/35 bg-red-950/60 text-red-100'
                   }`}
                 >
                   {submitStatus.type === 'success' ? (
                     <CheckCircle2
-                      className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700"
+                      className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300"
                       aria-hidden="true"
                     />
                   ) : (
                     <AlertCircle
-                      className="mt-0.5 h-4 w-4 shrink-0 text-red-700"
+                      className="mt-0.5 h-4 w-4 shrink-0 text-red-300"
                       aria-hidden="true"
                     />
                   )}
@@ -606,9 +649,10 @@ export function ContactAndPortal({
                 </div>
               )}
             </form>
-          </div>
+            </div>
+          </ScrollReveal>
         </div>
-      </ScrollReveal>
+      </div>
     </section>
   );
 }

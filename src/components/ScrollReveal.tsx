@@ -4,12 +4,16 @@ interface ScrollRevealProps {
   children: React.ReactNode;
   className?: string;
   delayMs?: number;
+  distancePx?: number;
+  durationMs?: number;
 }
 
 export function ScrollReveal({
   children,
   className = '',
   delayMs = 0,
+  distancePx = 24,
+  durationMs = 680,
 }: ScrollRevealProps) {
   const ref = useRef<HTMLDivElement | null>(null);
   const [visible, setVisible] = useState(() => {
@@ -34,8 +38,8 @@ export function ScrollReveal({
         }
       },
       {
-        threshold: 0.08,
-        rootMargin: '0px 0px -36px 0px',
+        threshold: 0.05,
+        rootMargin: '0px 0px -44px 0px',
       }
     );
 
@@ -52,11 +56,12 @@ export function ScrollReveal({
       className={className}
       style={{
         opacity: visible ? 1 : 0,
-        transform: visible ? 'translate3d(0, 0, 0)' : 'translate3d(0, 20px, 0)',
+        transform: visible ? 'translate3d(0, 0, 0)' : `translate3d(0, ${distancePx}px, 0)`,
         transitionProperty: 'opacity, transform',
-        transitionDuration: '560ms',
-        transitionTimingFunction: 'cubic-bezier(0.16, 1, 0.3, 1)',
+        transitionDuration: `${durationMs}ms`,
+        transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)',
         transitionDelay: `${delayMs}ms`,
+        willChange: visible ? 'auto' : 'opacity, transform',
       }}
     >
       {children}

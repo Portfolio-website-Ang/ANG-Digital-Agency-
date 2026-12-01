@@ -1,8 +1,10 @@
 import 'dotenv/config';
-import express, { NextFunction, Request, Response } from 'express';
+import express from 'express';
+import type { NextFunction, Request, Response } from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { GoogleGenAI, ThinkingLevel, GenerateContentResponse } from '@google/genai';
+import { GoogleGenAI, ThinkingLevel } from '@google/genai';
+import type { GenerateContentResponse } from '@google/genai';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -19,7 +21,7 @@ const ALLOWED_SERVICES = new Set([
   'Multiple Services / Strategy',
 ]);
 
-const ANG_SYSTEM_INSTRUCTION = `You are the ANG Digital Agency Strategy Consultant — an expert digital strategist representing ANG Digital Agency (www.angdigital.agency), a proud partner of Al Nibras Group.
+const ANG_SYSTEM_INSTRUCTION = `You are the ANG Digital Agency Strategy Consultant — an expert digital strategist representing ANG Digital Agency (agency.alnibras.pk), a proud partner of Al Nibras Group.
 
 Your expertise spans ANG's five core service pillars:
 1. Website Design & Development (UI/UX, responsive architecture, landing pages, speed & conversion optimization, CMS maintenance)
@@ -32,7 +34,7 @@ Agency principles:
 - "Good marketing is more than being seen. It is about being understood, trusted, and chosen."
 - Clarity before execution: define goals, audience, and measurable milestones before committing budget.
 - Process: 01. Discover -> 02. Strategize -> 03. Execute -> 04. Optimize.
-- Contact: hello@angdigital.com | www.angdigital.agency
+- Contact: hello@angdigital.com | agency.alnibras.pk
 
 When responding to prospective clients:
 - Give concrete, actionable, structured recommendations tailored to their business, industry, and timeline.

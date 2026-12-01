@@ -112,6 +112,8 @@ export interface ShowcaseProject {
   imagePath: string;
   imageAlt: string;
   summary: string;
+  challenge: string;
+  solution: string;
   deliverables: string[];
   outcomeFocus: string;
   recommendedService: ServiceOption;
@@ -125,9 +127,14 @@ export const SHOWCASE_PROJECTS: ShowcaseProject[] = [
     title: 'Business Website Experience',
     subtitle: 'Conversion-focused architecture for modern service brands',
     imagePath: '/src/assets/images/work_web_experience_1794854682847.jpg',
-    imageAlt: 'Laptop displaying a structured corporate website interface on a minimalist travertine desk',
+    imageAlt:
+      'ANG Digital Agency corporate website experience displayed on a laptop over a minimalist travertine desk',
     summary:
       'A concept direction demonstrating how clear messaging hierarchy, structured service pathways, and fast responsive execution turn visitor attention into qualified enquiries.',
+    challenge:
+      'Service brands frequently lose qualified buyers when legacy websites bury core capabilities under slow pages and unclear messaging hierarchies.',
+    solution:
+      'Structured information architecture, responsive UI design system, CRM-ready enquiry flows, and Core Web Vitals performance tuning.',
     deliverables: [
       'Information architecture & UX wireframes',
       'Responsive UI design system',
@@ -144,9 +151,14 @@ export const SHOWCASE_PROJECTS: ShowcaseProject[] = [
     title: 'Campaign Identity Direction',
     subtitle: 'Cohesive visual language across digital and collateral touchpoints',
     imagePath: '/src/assets/images/work_brand_campaign_1794854682317.jpg',
-    imageAlt: 'Editorial flat-lay of corporate brand identity stationery and tablet campaign mockup on dark slate',
+    imageAlt:
+      'ANG Digital Agency corporate brand identity stationery and digital campaign tablet mockup on dark slate',
     summary:
       'A visual concept demonstrating how a unified creative direction brings brand identity, campaign messaging, and cross-channel digital assets together seamlessly.',
+    challenge:
+      'Disconnected logos, ad creatives, and corporate decks dilute buyer trust across regional digital channels and executive tenders.',
+    solution:
+      'Unified visual identity and typography system paired with campaign key visuals, executive stationery, and a cross-channel paid media creative kit.',
     deliverables: [
       'Visual identity & typography system',
       'Campaign key visuals & copy framework',
@@ -223,76 +235,67 @@ export interface FaqItem {
 
 export const AGENCY_FAQS: FaqItem[] = [
   {
-    id: 'faq-process-start',
+    id: 'faq-services-overview',
     number: '01',
     category: 'process',
     categoryLabel: 'Process',
-    question: 'How does an engagement with ANG Digital Agency begin?',
+    question: 'What services does ANG Digital Agency provide?',
     answer:
-      'Every project opens with our Discover and Strategize stages. We audit your existing digital channels, clarify your target audience and commercial goals, and deliver a written scope with defined milestones before production begins.',
+      'ANG Digital Agency provides five integrated digital services under one roof: Website Design & Development, SEO & Content Strategy, Social Media Management, Branding & Creative Design, and Performance Marketing across Meta and Google Ads. Every engagement combines strategy, design, engineering, and conversion tracking around clear commercial goals.',
   },
   {
-    id: 'faq-pricing-structure',
+    id: 'faq-al-nibras-group',
     number: '02',
-    category: 'pricing',
-    categoryLabel: 'Pricing',
-    question: 'How do you structure pricing for websites, branding, and marketing?',
+    category: 'process',
+    categoryLabel: 'Process',
+    question: 'How is ANG Digital Agency connected to Al Nibras Group?',
     answer:
-      'Fixed-scope deliverables such as website builds and brand identity systems are quoted as milestone-based project fees. Ongoing disciplines—including SEO, social media management, and performance marketing—operate on clear monthly retainers scaled to channel volume and deliverables.',
+      'ANG Digital Agency is the dedicated digital strategy, creative, and web engineering partner within the Al Nibras Group (alnibras.pk) ecosystem, founded by Syed Muhammad Faizan Gillani in Lahore, Pakistan. This alliance gives growing businesses enterprise-grade governance, long-term reliability, and coordinated multidisciplinary execution.',
   },
   {
-    id: 'faq-timelines-website',
+    id: 'faq-regions-served',
     number: '03',
-    category: 'timelines',
-    categoryLabel: 'Timelines',
-    question: 'How long does it take to design and launch a custom business website?',
+    category: 'process',
+    categoryLabel: 'Process',
+    question: 'Do you work with clients in Pakistan, UAE, Saudi Arabia, and internationally?',
     answer:
-      'A focused marketing site or high-converting landing architecture typically launches in 3 to 5 weeks from discovery sign-off. Multi-page corporate platforms with custom integrations, CMS workflows, and SEO migration generally take 6 to 10 weeks.',
+      'Yes. From our headquarters in Lahore, Pakistan, ANG Digital Agency actively serves organizations across Pakistan, the United Arab Emirates, Saudi Arabia, the wider GCC, and international markets worldwide. We deliver full bilingual English and Arabic (RTL) brand, web, SEO, and campaign execution.',
   },
   {
-    id: 'faq-pricing-ad-spend',
+    id: 'faq-gemini-strategy-ai',
     number: '04',
-    category: 'pricing',
-    categoryLabel: 'Pricing',
-    question: 'Is paid media ad spend included in Performance Marketing fees?',
-    answer:
-      'No—your media budget is paid directly to Meta, Google, or LinkedIn from your own ad account so you retain complete ownership of historical data and billing. ANG charges a transparent management fee covering strategy, creative testing, and conversion reporting.',
-  },
-  {
-    id: 'faq-process-collaboration',
-    number: '05',
     category: 'process',
     categoryLabel: 'Process',
-    question: 'How do reviews, revisions, and client approvals work during production?',
+    question: 'How does the Gemini Strategy AI Assistant work?',
     answer:
-      'Each milestone includes structured review checkpoints where your team inspects interactive prototypes, copy decks, or campaign previews. Consolidated feedback is incorporated within 48 business hours, and you can track brief progress directly inside the ANG Client Portal.',
+      'Our built-in Gemini Strategy AI Assistant acts as an instant, bilingual (English and Arabic) digital strategy consultant directly on agency.alnibras.pk. Describe your business, target market, or growth goals in Fast or Deep mode to receive a structured channel roadmap, then copy that brief straight into our enquiry form.',
   },
   {
-    id: 'faq-timelines-seo',
-    number: '06',
+    id: 'faq-process-timelines',
+    number: '05',
     category: 'timelines',
     categoryLabel: 'Timelines',
-    question: 'When should we expect measurable results from SEO and Performance Marketing?',
+    question: 'What is your typical project process and timeline?',
     answer:
-      'Paid acquisition campaigns begin generating test data and qualified leads within the first 7 to 14 days after launch, with optimization compounding over months two and three. Technical and content-led SEO builds lasting organic equity, typically showing measurable ranking and traffic gains within 90 to 120 days.',
+      'Every engagement follows our four-step process: Discover, Strategize, Execute, and Optimize. Focused business websites launch in 3 to 5 weeks after discovery sign-off, multi-page corporate platforms take 6 to 10 weeks, paid acquisition campaigns generate data within 7 to 14 days, and SEO builds measurable organic gains within 90 to 120 days.',
   },
   {
-    id: 'faq-pricing-bundled',
-    number: '07',
+    id: 'faq-pricing-ownership',
+    number: '06',
     category: 'pricing',
     categoryLabel: 'Pricing',
-    question: 'Can we bundle branding, web development, and launch marketing together?',
+    question: 'How do you structure pricing and asset ownership?',
     answer:
-      'Yes. Most growth-stage clients combine Brand Identity, Website Design & Development, and a 90-day Launch Marketing sprint into a unified roadmap. Bundling eliminates handoff delays between teams and carries preferred milestone packaging.',
+      'Fixed-scope projects like website builds and brand identities use transparent milestone fees, while ongoing SEO, social media, and performance marketing run on monthly retainers with ad spend paid directly from your own accounts. Upon completion, your organization retains 100% ownership of all code, domains, brand files, and ad data.',
   },
   {
-    id: 'faq-process-ownership',
-    number: '08',
-    category: 'process',
-    categoryLabel: 'Process',
-    question: 'Do we retain full ownership of our website code, domain, and brand assets?',
+    id: 'faq-start-project',
+    number: '07',
+    category: 'timelines',
+    categoryLabel: 'Timelines',
+    question: 'How can a business start a project or request a proposal?',
     answer:
-      'Yes, 100%. Upon milestone completion, your organization owns all source files, brand guidelines, domains, analytics properties, and ad accounts outright—with zero proprietary lock-in.',
+      'Start by submitting your goals through the live enquiry form at https://agency.alnibras.pk/#contact or messaging our official Facebook page (@ANG.digital.agency). You can also test your scope with our Strategy AI first—our senior strategists review every brief and respond within 48 business hours with a tailored scope and milestone plan.',
   },
 ];
 
@@ -385,13 +388,16 @@ export const AGENCY_CONTACT = {
   brandName: 'ANG',
   fullName: 'ANG Digital Agency',
   partnerName: 'Al Nibras Group',
+  parentUrl: 'https://alnibras.pk',
+  founderName: 'Syed Muhammad Faizan Gillani',
+  headquarters: 'Lahore, Pakistan',
+  regionsServedLabel: 'Lahore, Pakistan · Serving Pakistan, UAE, GCC & Global Clients',
   website: 'https://agency.alnibras.pk',
   websiteLabel: 'agency.alnibras.pk',
-  email: 'hello@angdigital.com',
   facebookUrl: 'https://www.facebook.com/ANG.digital.agency',
   facebookHandle: '@ANG.digital.agency',
   logoImage: '/assets/aistudio/file_00000000eb7c8208aae6fcd8c1b201a7_22b7b944.png',
-  loginBannerImage: '/assets/aistudio/file_00000000da6c8208bb68ee961e5afbfc_c1ab178f.png',
-  bannerImage: '/assets/aistudio/file_00000000da6c8208bb68ee961e5afbfc_c1ab178f.png',
+  loginBannerImage: '/assets/aistudio/ang-brand-banner.webp',
+  bannerImage: '/assets/aistudio/ang-brand-banner.webp',
   studioImage: '/src/assets/images/agency_studio_collab_1794854683435.jpg',
 };

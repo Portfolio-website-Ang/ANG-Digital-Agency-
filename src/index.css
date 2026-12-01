@@ -37,13 +37,6 @@
 }
 
 @layer utilities {
-  .bg-ang-obsidian {
-    background-color: rgba(2, 5, 13, 0.72);
-    background-image:
-      radial-gradient(ellipse 72% 45% at 50% 0%, rgba(56, 189, 248, 0.12), transparent 70%),
-      radial-gradient(ellipse 42% 35% at 88% 12%, rgba(245, 158, 11, 0.08), transparent 65%);
-  }
-
   .bg-ang-section-alt {
     background: linear-gradient(
       180deg,
@@ -127,34 +120,9 @@
     color: transparent;
   }
 
-  .ang-grid-pattern {
-    background-image:
-      linear-gradient(rgba(125, 211, 252, 0.05) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(125, 211, 252, 0.05) 1px, transparent 1px);
-    background-size: 56px 56px;
-  }
-
-  .ang-ambient-bubble {
-    border-radius: 9999px;
-    will-change: transform, opacity;
-    animation-name: ang-bubble-float;
-    animation-timing-function: ease-in-out;
-    animation-iteration-count: infinite;
-  }
-}
-
-@keyframes ang-bubble-float {
-  0%, 100% {
-    transform: translate3d(0, 0, 0) scale(1);
-    opacity: var(--bubble-opacity, 0.32);
-  }
-  33% {
-    transform: translate3d(var(--bubble-drift-x, 18px), var(--bubble-drift-y, -28px), 0) scale(1.06);
-    opacity: calc(var(--bubble-opacity, 0.32) * 1.25);
-  }
-  66% {
-    transform: translate3d(calc(var(--bubble-drift-x, 18px) * -0.65), calc(var(--bubble-drift-y, -28px) * 0.5), 0) scale(0.96);
-    opacity: calc(var(--bubble-opacity, 0.32) * 0.85);
+  .ang-below-fold {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 720px;
   }
 }
 

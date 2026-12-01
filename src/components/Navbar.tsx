@@ -65,6 +65,9 @@ export function Navbar({
               src={AGENCY_CONTACT.logoImage}
               alt=""
               aria-hidden="true"
+              width={36}
+              height={36}
+              decoding="async"
               referrerPolicy="no-referrer"
               onError={() => setLogoFailed(true)}
               className="h-9 w-9 rounded-lg border border-amber-400/35 bg-[#050914] object-cover"

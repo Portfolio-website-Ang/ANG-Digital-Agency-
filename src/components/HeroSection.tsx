@@ -34,7 +34,11 @@ export function HeroSection({ onStartProject, onOpenAssistant }: HeroSectionProp
           {!logoFailed && (
             <img
               src={AGENCY_CONTACT.logoImage}
-              alt={copy.brand.fullName}
+              alt={`${copy.brand.fullName} — ${copy.brand.partnerName}`}
+              width={56}
+              height={56}
+              fetchPriority="high"
+              decoding="async"
               referrerPolicy="no-referrer"
               onError={() => setLogoFailed(true)}
               className="h-12 w-12 rounded-xl border border-sky-300/35 bg-[#040917] object-cover shadow-[0_0_24px_rgba(56,189,248,0.28)] sm:h-14 sm:w-14"

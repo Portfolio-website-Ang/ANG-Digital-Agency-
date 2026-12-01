@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -6,7 +6,6 @@ import {
   Building2,
   Check,
   Layers,
-  Mail,
   Minus,
   Pause,
   Play,
@@ -26,9 +25,16 @@ import {
   WorkFilter,
 } from '../data/agencyData';
 import { ScrollReveal } from './ScrollReveal';
-import { StrategyAssistant } from './StrategyAssistant';
-import { ContactAndPortal } from './ContactAndPortal';
-import { NewsletterSignup } from './NewsletterSignup';
+
+const StrategyAssistant = lazy(() =>
+  import('./StrategyAssistant').then((m) => ({ default: m.StrategyAssistant }))
+);
+const ContactAndPortal = lazy(() =>
+  import('./ContactAndPortal').then((m) => ({ default: m.ContactAndPortal }))
+);
+const NewsletterSignup = lazy(() =>
+  import('./NewsletterSignup').then((m) => ({ default: m.NewsletterSignup }))
+);
 
 interface AgencyShowcasePageProps {
   selectedService: ServiceOption | '';
@@ -383,6 +389,7 @@ export function AgencyShowcasePage({
 
   return (
     <div id="agency-top" className="min-h-screen bg-[#030508] text-slate-100">
+      <main>
       {/* =====================================================================
           BAND 1 — JET-BLACK HERO + GLOWING 3D INFINITY LOOP + VOLUMETRIC CYAN BEAM
           + TALL VERTICAL 3D COVERFLOW CAROUSEL
@@ -486,7 +493,11 @@ export function AgencyShowcasePage({
               {!logoFailed && (
                 <img
                   src={AGENCY_CONTACT.logoImage}
-                  alt={copy.brand.fullName}
+                  alt={`${copy.brand.fullName} — ${copy.brand.partnerName}`}
+                  width={112}
+                  height={112}
+                  fetchPriority="high"
+                  decoding="async"
                   referrerPolicy="no-referrer"
                   onError={() => setLogoFailed(true)}
                   className="absolute h-24 w-24 rounded-full border-2 border-[#bae6fd]/85 bg-[#04070d] object-cover shadow-[0_0_36px_rgba(53,194,238,0.88)] sm:h-28 sm:w-28"
@@ -619,7 +630,10 @@ export function AgencyShowcasePage({
                     <div className="relative h-[55%] w-full overflow-hidden bg-[#05070b]">
                       <img
                         src={slide.image}
-                        alt={slide.title}
+                        alt={`${slide.title} — ${slide.category} by ANG Digital Agency`}
+                        width={1000}
+                        height={747}
+                        loading="lazy"
                         referrerPolicy="no-referrer"
                         decoding="async"
                         className="h-full w-full object-cover"
@@ -720,14 +734,26 @@ export function AgencyShowcasePage({
                 {!logoFailed && (
                   <img
                     src={AGENCY_CONTACT.logoImage}
-                    alt={copy.brand.fullName}
+                    alt={`${copy.brand.fullName} logo`}
+                    width={44}
+                    height={44}
+                    loading="lazy"
+                    decoding="async"
                     referrerPolicy="no-referrer"
                     className="h-11 w-11 rounded-full border border-slate-200 bg-slate-950 object-cover"
                   />
                 )}
                 <div>
                   <p className="text-xs font-semibold text-slate-950">
-                    {copy.brand.fullName} · {copy.brand.partnerName}
+                    {copy.brand.fullName} ·{' '}
+                    <a
+                      href={AGENCY_CONTACT.parentUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="underline decoration-slate-300 underline-offset-4 transition-colors hover:text-[#0284c7]"
+                    >
+                      {copy.brand.partnerName}
+                    </a>
                   </p>
                   <button
                     type="button"
@@ -747,7 +773,9 @@ export function AgencyShowcasePage({
                   {!studioImgFailed ? (
                     <img
                       src={AGENCY_CONTACT.studioImage}
-                      alt={copy.about.studioFallbackTitle}
+                      alt={`${copy.about.studioFallbackTitle} — ANG Digital Agency studio team`}
+                      width={1000}
+                      height={747}
                       referrerPolicy="no-referrer"
                       loading="lazy"
                       decoding="async"
@@ -1144,10 +1172,14 @@ export function AgencyShowcasePage({
 
         {/* Live Multi-Turn Gemini Free Strategy Assistant */}
         <div className="mt-4">
-          <StrategyAssistant
-            externalPrompt={assistantPrompt}
-            onApplyToEnquiry={onApplyToEnquiry}
-          />
+          <Suspense
+            fallback={<div className="min-h-[420px] bg-[#030508]" aria-hidden="true" />}
+          >
+            <StrategyAssistant
+              externalPrompt={assistantPrompt}
+              onApplyToEnquiry={onApplyToEnquiry}
+            />
+          </Suspense>
         </div>
       </section>
 
@@ -1429,7 +1461,7 @@ export function AgencyShowcasePage({
           BAND 7 — PURE-WHITE EDITORIAL "SELECTED WORK:" SHOWCASE
           (Matched to video Strip 2 Frames 2–3)
       ===================================================================== */}
-      <section id="work" className="bg-white py-24 text-slate-900">
+      <section id="work" className="ang-below-fold bg-white py-24 text-slate-900">
         <div className="mx-auto max-w-5xl px-5 lg:px-8">
           <ScrollReveal
             className="flex flex-col justify-between gap-5 md:flex-row md:items-end"
@@ -1477,6 +1509,8 @@ export function AgencyShowcasePage({
                       <img
                         src={project.imagePath}
                         alt={project.imageAlt}
+                        width={1000}
+                        height={747}
                         referrerPolicy="no-referrer"
                         loading="lazy"
                         decoding="async"
@@ -1501,9 +1535,32 @@ export function AgencyShowcasePage({
                       <h3 className="font-display mt-1.5 text-xl font-bold text-slate-950">
                         {project.title}
                       </h3>
-                      <p className="mt-2 text-xs leading-6 text-slate-500 sm:text-sm">
+                      <p className="mt-2 text-xs leading-6 text-slate-600 sm:text-sm">
                         {project.summary}
                       </p>
+
+                      <dl className="mt-4 space-y-2 rounded-lg border border-slate-200/80 bg-slate-50/80 p-3.5 text-xs leading-5">
+                        <div>
+                          <dt className="inline font-bold text-slate-900">
+                            {language === 'ar' ? 'التحدي: ' : 'Challenge: '}
+                          </dt>
+                          <dd className="inline text-slate-600">{project.challenge}</dd>
+                        </div>
+                        <div>
+                          <dt className="inline font-bold text-slate-900">
+                            {language === 'ar' ? 'الحل: ' : 'Solution: '}
+                          </dt>
+                          <dd className="inline text-slate-600">{project.solution}</dd>
+                        </div>
+                        <div>
+                          <dt className="inline font-bold text-[#0284c7]">
+                            {language === 'ar' ? 'النتيجة: ' : 'Outcome: '}
+                          </dt>
+                          <dd className="inline font-medium text-slate-900">
+                            {project.outcomeFocus}
+                          </dd>
+                        </div>
+                      </dl>
                     </div>
 
                     <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
@@ -1534,7 +1591,7 @@ export function AgencyShowcasePage({
           BAND 8 — SOFT LIGHT #f7f8fa "FREQUENTLY ASKED QUESTIONS"
           (Matched to video Strip 2 Frame 3 bottom)
       ===================================================================== */}
-      <section id="faq" className="border-t border-slate-200/80 bg-[#f7f8fa] py-24 text-slate-900">
+      <section id="faq" className="ang-below-fold border-t border-slate-200/80 bg-[#f7f8fa] py-24 text-slate-900">
         <div className="mx-auto max-w-3xl px-5 lg:px-8">
           <ScrollReveal distancePx={20}>
             <p className="text-[11px] font-bold tracking-[0.2em] text-slate-500 uppercase">
@@ -1630,14 +1687,14 @@ export function AgencyShowcasePage({
                 </span>
               </button>
 
-              <a
-                href={`mailto:${AGENCY_CONTACT.email}`}
-                dir="ltr"
-                className="inline-flex min-h-[44px] items-center gap-1.5 text-xs font-medium text-slate-600 underline underline-offset-4 hover:text-slate-950"
+              <button
+                type="button"
+                onClick={() => scrollToLocal('assistant')}
+                className="inline-flex min-h-[44px] items-center gap-1.5 text-xs font-semibold text-slate-700 underline underline-offset-4 transition-colors hover:text-slate-950"
               >
-                <Mail className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{AGENCY_CONTACT.email}</span>
-              </a>
+                <Sparkles className="h-3.5 w-3.5 text-[#0284c7]" aria-hidden="true" />
+                <span>{copy.faqSection.ctaAskAi}</span>
+              </button>
             </div>
           </ScrollReveal>
         </div>
@@ -1763,12 +1820,17 @@ export function AgencyShowcasePage({
 
         {/* Full Live Contact Form */}
         <div className="mt-6">
-          <ContactAndPortal
-            selectedService={selectedService}
-            prefilledDetails={prefilledDetails}
-          />
+          <Suspense
+            fallback={<div className="min-h-[480px] bg-[#030508]" aria-hidden="true" />}
+          >
+            <ContactAndPortal
+              selectedService={selectedService}
+              prefilledDetails={prefilledDetails}
+            />
+          </Suspense>
         </div>
       </div>
+      </main>
 
       {/* =====================================================================
           BAND 10 — JET-BLACK EDITORIAL FOOTER + INDUSTRY INSIGHTS + 4-COL DIRECTORY
@@ -1783,7 +1845,11 @@ export function AgencyShowcasePage({
                 {!logoFailed && (
                   <img
                     src={AGENCY_CONTACT.logoImage}
-                    alt={copy.brand.fullName}
+                    alt={`${copy.brand.fullName} — ${copy.brand.partnerName}`}
+                    width={44}
+                    height={44}
+                    loading="lazy"
+                    decoding="async"
                     referrerPolicy="no-referrer"
                     className="h-11 w-11 rounded-xl border border-[#35c2ee]/35 bg-[#050914] object-cover"
                   />
@@ -1793,13 +1859,27 @@ export function AgencyShowcasePage({
                     {copy.brand.fullName}
                   </p>
                   <p className="text-xs text-slate-400">
-                    {copy.footer.taglinePrefix} {copy.brand.partnerName}
+                    {copy.footer.taglinePrefix}{' '}
+                    <a
+                      href={AGENCY_CONTACT.parentUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[#35c2ee] underline-offset-4 transition-colors hover:text-white hover:underline"
+                    >
+                      {copy.brand.partnerName}
+                    </a>
                   </p>
                 </div>
               </div>
 
               <p className="max-w-md text-xs leading-6 text-slate-400 sm:text-sm">
                 {copy.footer.summary}
+              </p>
+
+              <p className="text-xs font-medium text-slate-300">
+                {language === 'ar'
+                  ? 'لاهور، باكستان · نخدم العملاء في باكستان والإمارات والسعودية ودول الخليج وعالمياً'
+                  : AGENCY_CONTACT.regionsServedLabel}
               </p>
 
               <button
@@ -1815,7 +1895,11 @@ export function AgencyShowcasePage({
               </button>
             </div>
 
-            <NewsletterSignup />
+            <Suspense
+              fallback={<div className="min-h-[140px] rounded-xl bg-[#070b14]" aria-hidden="true" />}
+            >
+              <NewsletterSignup />
+            </Suspense>
           </div>
 
           {/* 4-Column Clean Directory matching video footer */}
@@ -1876,15 +1960,6 @@ export function AgencyShowcasePage({
               <ul className="mt-4 space-y-2.5 text-xs text-slate-400">
                 <li>
                   <a
-                    href={`mailto:${AGENCY_CONTACT.email}`}
-                    dir="ltr"
-                    className="transition-colors hover:text-white"
-                  >
-                    {AGENCY_CONTACT.email}
-                  </a>
-                </li>
-                <li>
-                  <a
                     href={AGENCY_CONTACT.facebookUrl}
                     target="_blank"
                     rel="noopener noreferrer"
@@ -1901,8 +1976,19 @@ export function AgencyShowcasePage({
                     <span>Facebook · {AGENCY_CONTACT.facebookHandle}</span>
                   </a>
                 </li>
+                <li>
+                  <a
+                    href={AGENCY_CONTACT.parentUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    dir="ltr"
+                    className="text-slate-300 transition-colors hover:text-[#35c2ee]"
+                  >
+                    {AGENCY_CONTACT.partnerName} (alnibras.pk)
+                  </a>
+                </li>
+                <li>{AGENCY_CONTACT.headquarters}</li>
                 <li>{AGENCY_CONTACT.websiteLabel}</li>
-                <li className="text-slate-300">{copy.hero.partnerLabel}</li>
               </ul>
             </div>
           </div>
@@ -1970,7 +2056,22 @@ export function AgencyShowcasePage({
 
             <p className="mt-5 text-sm leading-7 text-slate-300">{activeProject.summary}</p>
 
-            <div className="mt-6 rounded-xl border border-[#35c2ee]/30 bg-[#35c2ee]/[0.07] p-5">
+            <div className="mt-5 grid gap-3 sm:grid-cols-2">
+              <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
+                <p className="text-[11px] font-bold tracking-wider text-slate-400 uppercase">
+                  {language === 'ar' ? 'التحدي' : 'Challenge'}
+                </p>
+                <p className="mt-1.5 text-xs leading-6 text-slate-200">{activeProject.challenge}</p>
+              </div>
+              <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
+                <p className="text-[11px] font-bold tracking-wider text-slate-400 uppercase">
+                  {language === 'ar' ? 'الحل' : 'Solution'}
+                </p>
+                <p className="mt-1.5 text-xs leading-6 text-slate-200">{activeProject.solution}</p>
+              </div>
+            </div>
+
+            <div className="mt-4 rounded-xl border border-[#35c2ee]/30 bg-[#35c2ee]/[0.07] p-5">
               <p className="text-xs font-bold tracking-wider text-[#35c2ee] uppercase">
                 {copy.workSection.targetOutcome}
               </p>

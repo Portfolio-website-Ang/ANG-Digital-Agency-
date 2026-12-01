@@ -39,12 +39,35 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     html.dir = isRtl ? 'rtl' : 'ltr';
     document.title = copy.meta.title;
 
+    const setMetaContent = (selector: string, content: string) => {
+      const el = document.querySelector<HTMLMetaElement>(selector);
+      if (el) {
+        el.content = content;
+      }
+    };
+
+    setMetaContent('meta[name="description"]', copy.meta.description);
+    setMetaContent('meta[property="og:title"]', copy.meta.title);
+    setMetaContent('meta[property="og:description"]', copy.meta.description);
+    setMetaContent('meta[property="og:locale"]', language === 'ar' ? 'ar_AE' : 'en_US');
+    setMetaContent('meta[name="twitter:title"]', copy.meta.title);
+    setMetaContent('meta[name="twitter:description"]', copy.meta.description);
+
+    if (language === 'ar' && !document.getElementById('ang-arabic-font')) {
+      const link = document.createElement('link');
+      link.id = 'ang-arabic-font';
+      link.rel = 'stylesheet';
+      link.href =
+        'https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap';
+      document.head.appendChild(link);
+    }
+
     try {
       window.localStorage.setItem(STORAGE_KEY, language);
     } catch {
       // Ignore storage access failures
     }
-  }, [language, isRtl, copy.meta.title]);
+  }, [language, isRtl, copy.meta.title, copy.meta.description]);
 
   const setLanguage = (next: Language) => {
     setLanguageState(next);

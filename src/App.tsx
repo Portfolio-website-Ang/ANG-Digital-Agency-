@@ -6,13 +6,29 @@ import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
 import { HelixMetricsSection } from './components/HelixMetricsSection';
 import { OceanStatementSection } from './components/OceanStatementSection';
-import { StackedCapabilityDeck } from './components/StackedCapabilityDeck';
-import { GalaxyShowcaseSection } from './components/GalaxyShowcaseSection';
-import { ServiceOption, ShowcaseProject } from './data/agencyData';
+import { AGENCY_CONTACT, ServiceOption, ShowcaseProject } from './data/agencyData';
 
 const CosmicParticleCanvas = lazy(() =>
   import('./components/CosmicParticleCanvas').then((m) => ({
     default: m.CosmicParticleCanvas,
+  }))
+);
+
+const StackedCapabilityDeck = lazy(() =>
+  import('./components/StackedCapabilityDeck').then((m) => ({
+    default: m.StackedCapabilityDeck,
+  }))
+);
+
+const CosmicFaqSection = lazy(() =>
+  import('./components/CosmicFaqSection').then((m) => ({
+    default: m.CosmicFaqSection,
+  }))
+);
+
+const GalaxyShowcaseSection = lazy(() =>
+  import('./components/GalaxyShowcaseSection').then((m) => ({
+    default: m.GalaxyShowcaseSection,
   }))
 );
 
@@ -60,6 +76,43 @@ function AgencyExperience() {
     serviceContext?: string;
     nonce: number;
   } | null>(null);
+  const [mountCanvas, setMountCanvas] = useState(false);
+
+  useEffect(() => {
+    if (activePage !== 'cosmic') return;
+    if (mountCanvas) return;
+
+    let cancelled = false;
+    const enable = () => {
+      if (!cancelled) setMountCanvas(true);
+    };
+
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+
+    let idleId: number | undefined;
+    let timerId: number | undefined;
+    const rafId = window.requestAnimationFrame(() => {
+      if (typeof win.requestIdleCallback === 'function') {
+        idleId = win.requestIdleCallback(enable, { timeout: 250 });
+      } else {
+        timerId = window.setTimeout(enable, 80);
+      }
+    });
+
+    return () => {
+      cancelled = true;
+      window.cancelAnimationFrame(rafId);
+      if (idleId !== undefined && typeof win.cancelIdleCallback === 'function') {
+        win.cancelIdleCallback(idleId);
+      }
+      if (timerId !== undefined) {
+        window.clearTimeout(timerId);
+      }
+    };
+  }, [activePage, mountCanvas]);
 
   const scrollToElementById = useCallback((id: string) => {
     const el = document.getElementById(id);
@@ -214,7 +267,7 @@ function AgencyExperience() {
         activePage === 'agency' ? 'bg-[#030508]' : 'bg-[#02050d]'
       } text-slate-100`}
     >
-      {activePage === 'cosmic' && (
+      {activePage === 'cosmic' && mountCanvas && (
         <Suspense fallback={null}>
           <CosmicParticleCanvas />
         </Suspense>
@@ -230,26 +283,84 @@ function AgencyExperience() {
         />
 
         {activePage === 'cosmic' ? (
-          <main>
-            <HeroSection
-              onStartProject={() => navigateToAgency('contact')}
-              onOpenAssistant={() => navigateToAgency('assistant')}
-            />
-            <HelixMetricsSection />
-            <OceanStatementSection
-              onExploreCapabilities={() => scrollToElementById('capability-deck')}
-              onStartProject={() => navigateToAgency('contact')}
-            />
-            <StackedCapabilityDeck
-              onSelectService={handleSelectService}
-              onConsultService={handleConsultService}
-            />
-            <GalaxyShowcaseSection
-              onStartProject={() => navigateToAgency('contact')}
-              onOpenAssistant={() => navigateToAgency('assistant')}
-              onOpenAgencyPage={() => navigateToAgency()}
-            />
-          </main>
+          <>
+            <main>
+              <HeroSection
+                onStartProject={() => navigateToAgency('contact')}
+                onOpenAssistant={() => navigateToAgency('assistant')}
+              />
+              <HelixMetricsSection />
+              <OceanStatementSection
+                onExploreCapabilities={() => scrollToElementById('capability-deck')}
+                onStartProject={() => navigateToAgency('contact')}
+              />
+              <Suspense
+                fallback={<div className="min-h-[60vh] bg-[#02050d]" aria-hidden="true" />}
+              >
+                <StackedCapabilityDeck
+                  onSelectService={handleSelectService}
+                  onConsultService={handleConsultService}
+                />
+              </Suspense>
+              <Suspense
+                fallback={<div className="min-h-[40vh] bg-[#02050d]" aria-hidden="true" />}
+              >
+                <CosmicFaqSection
+                  onStartProject={() => navigateToAgency('contact')}
+                  onOpenAssistant={() => navigateToAgency('assistant')}
+                />
+              </Suspense>
+              <Suspense
+                fallback={<div className="min-h-[50vh] bg-[#02050d]" aria-hidden="true" />}
+              >
+                <GalaxyShowcaseSection
+                  onStartProject={() => navigateToAgency('contact')}
+                  onOpenAssistant={() => navigateToAgency('assistant')}
+                  onOpenAgencyPage={() => navigateToAgency()}
+                />
+              </Suspense>
+            </main>
+
+            <footer className="relative z-10 border-t border-white/10 bg-[#02050d]/95 px-5 py-8 text-xs text-slate-400 lg:px-8">
+              <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 text-center sm:flex-row sm:text-start">
+                <div>
+                  <p className="font-semibold text-slate-200">
+                    {copy.brand.fullName} ·{' '}
+                    <a
+                      href={AGENCY_CONTACT.parentUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[#35c2ee] underline-offset-4 transition-colors hover:text-white hover:underline"
+                    >
+                      {AGENCY_CONTACT.partnerName}
+                    </a>
+                  </p>
+                  <p className="mt-1 text-slate-400">{AGENCY_CONTACT.regionsServedLabel}</p>
+                </div>
+                <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+                  <a
+                    href={AGENCY_CONTACT.facebookUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[#35c2ee] transition-colors hover:text-white"
+                  >
+                    Facebook ({AGENCY_CONTACT.facebookHandle})
+                  </a>
+                  <span aria-hidden="true" className="text-white/20">
+                    ·
+                  </span>
+                  <a
+                    href={AGENCY_CONTACT.parentUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="transition-colors hover:text-white"
+                  >
+                    alnibras.pk
+                  </a>
+                </div>
+              </div>
+            </footer>
+          </>
         ) : (
           <Suspense
             fallback={

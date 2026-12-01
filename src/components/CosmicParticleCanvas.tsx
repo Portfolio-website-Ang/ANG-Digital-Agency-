@@ -1,8 +1,22 @@
 import React, { useEffect, useRef } from 'react';
-import * as THREE from 'three';
+import {
+  AdditiveBlending,
+  BufferAttribute,
+  BufferGeometry,
+  MathUtils,
+  PerspectiveCamera,
+  Points,
+  Scene,
+  ShaderMaterial,
+  Vector2,
+  Vector4,
+  WebGLRenderer,
+} from 'three';
 
-const PARTICLE_COUNT = 11000;
-const DUST_COUNT = 1600;
+const DESKTOP_PARTICLE_COUNT = 7500;
+const MOBILE_PARTICLE_COUNT = 3800;
+const DESKTOP_DUST_COUNT = 1000;
+const MOBILE_DUST_COUNT = 500;
 
 type SceneWeights = [number, number, number, number, number]; // wave, helix, ocean, stars, galaxy
 
@@ -438,6 +452,10 @@ export function CosmicParticleCanvas() {
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+    if (prefersReducedMotion) {
+      return;
+    }
+
     // Detect software WebGL rasterizers via renderer string (never userAgent)
     let isSoftwareGl = false;
     try {
@@ -462,10 +480,10 @@ export function CosmicParticleCanvas() {
       isSoftwareGl = false;
     }
 
-    let renderer: THREE.WebGLRenderer;
+    let renderer: WebGLRenderer;
     try {
-      renderer = new THREE.WebGLRenderer({
-        antialias: !isSoftwareGl,
+      renderer = new WebGLRenderer({
+        antialias: !isSoftwareGl && window.innerWidth >= 768,
         alpha: true,
         powerPreference: 'high-performance',
       });
@@ -473,9 +491,16 @@ export function CosmicParticleCanvas() {
       return;
     }
 
-    const pixelRatio = isSoftwareGl
-      ? 1
-      : Math.min(window.devicePixelRatio || 1, 2);
+    const isCompactViewport = window.innerWidth < 768;
+    const particleCount =
+      isSoftwareGl || isCompactViewport ? MOBILE_PARTICLE_COUNT : DESKTOP_PARTICLE_COUNT;
+    const dustCount =
+      isSoftwareGl || isCompactViewport ? MOBILE_DUST_COUNT : DESKTOP_DUST_COUNT;
+
+    const pixelRatio =
+      isSoftwareGl || isCompactViewport
+        ? 1
+        : Math.min(window.devicePixelRatio || 1, 1.5);
     renderer.setPixelRatio(pixelRatio);
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setClearColor(0x02050d, 1);
@@ -484,10 +509,12 @@ export function CosmicParticleCanvas() {
     canvasEl.style.display = 'block';
     canvasEl.style.width = '100%';
     canvasEl.style.height = '100%';
+    canvasEl.style.opacity = '0';
+    canvasEl.style.transition = 'opacity 500ms ease-out';
     container.appendChild(canvasEl);
 
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(
+    const scene = new Scene();
+    const camera = new PerspectiveCamera(
       52,
       window.innerWidth / window.innerHeight,
       0.1,
@@ -495,61 +522,61 @@ export function CosmicParticleCanvas() {
     );
     camera.position.set(0, 0, 12.2);
 
-    const attrs = buildParticleAttributes(PARTICLE_COUNT);
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute('position', new THREE.BufferAttribute(attrs.posWave, 3));
-    geometry.setAttribute('aPosHelix', new THREE.BufferAttribute(attrs.posHelix, 3));
-    geometry.setAttribute('aPosOcean', new THREE.BufferAttribute(attrs.posOcean, 3));
-    geometry.setAttribute('aPosStars', new THREE.BufferAttribute(attrs.posStars, 3));
-    geometry.setAttribute('aPosGalaxy', new THREE.BufferAttribute(attrs.posGalaxy, 3));
-    geometry.setAttribute('aSeed', new THREE.BufferAttribute(attrs.aSeed, 1));
-    geometry.setAttribute('aSize', new THREE.BufferAttribute(attrs.aSize, 1));
-    geometry.setAttribute('aColorMix', new THREE.BufferAttribute(attrs.aColorMix, 1));
+    const attrs = buildParticleAttributes(particleCount);
+    const geometry = new BufferGeometry();
+    geometry.setAttribute('position', new BufferAttribute(attrs.posWave, 3));
+    geometry.setAttribute('aPosHelix', new BufferAttribute(attrs.posHelix, 3));
+    geometry.setAttribute('aPosOcean', new BufferAttribute(attrs.posOcean, 3));
+    geometry.setAttribute('aPosStars', new BufferAttribute(attrs.posStars, 3));
+    geometry.setAttribute('aPosGalaxy', new BufferAttribute(attrs.posGalaxy, 3));
+    geometry.setAttribute('aSeed', new BufferAttribute(attrs.aSeed, 1));
+    geometry.setAttribute('aSize', new BufferAttribute(attrs.aSize, 1));
+    geometry.setAttribute('aColorMix', new BufferAttribute(attrs.aColorMix, 1));
 
-    const material = new THREE.ShaderMaterial({
+    const material = new ShaderMaterial({
       uniforms: {
         uTime: { value: 0 },
         uPixelRatio: { value: pixelRatio },
-        uWeights0: { value: new THREE.Vector4(1, 0, 0, 0) },
+        uWeights0: { value: new Vector4(1, 0, 0, 0) },
         uWeightGalaxy: { value: 0 },
-        uMouse: { value: new THREE.Vector2(0, 0) },
+        uMouse: { value: new Vector2(0, 0) },
         uReducedMotion: { value: prefersReducedMotion ? 1 : 0 },
       },
       vertexShader: VERTEX_SHADER,
       fragmentShader: FRAGMENT_SHADER,
       transparent: true,
       depthWrite: false,
-      blending: THREE.AdditiveBlending,
+      blending: AdditiveBlending,
     });
 
-    const points = new THREE.Points(geometry, material);
+    const points = new Points(geometry, material);
     points.frustumCulled = false;
     scene.add(points);
 
     // Subtle global drifting cosmic dust layer across the entire site background
-    const dustAttrs = buildDustAttributes(DUST_COUNT);
-    const dustGeometry = new THREE.BufferGeometry();
-    dustGeometry.setAttribute('position', new THREE.BufferAttribute(dustAttrs.positions, 3));
-    dustGeometry.setAttribute('aVelocity', new THREE.BufferAttribute(dustAttrs.aVelocity, 3));
-    dustGeometry.setAttribute('aSeed', new THREE.BufferAttribute(dustAttrs.aSeed, 1));
-    dustGeometry.setAttribute('aSize', new THREE.BufferAttribute(dustAttrs.aSize, 1));
-    dustGeometry.setAttribute('aTone', new THREE.BufferAttribute(dustAttrs.aTone, 1));
+    const dustAttrs = buildDustAttributes(dustCount);
+    const dustGeometry = new BufferGeometry();
+    dustGeometry.setAttribute('position', new BufferAttribute(dustAttrs.positions, 3));
+    dustGeometry.setAttribute('aVelocity', new BufferAttribute(dustAttrs.aVelocity, 3));
+    dustGeometry.setAttribute('aSeed', new BufferAttribute(dustAttrs.aSeed, 1));
+    dustGeometry.setAttribute('aSize', new BufferAttribute(dustAttrs.aSize, 1));
+    dustGeometry.setAttribute('aTone', new BufferAttribute(dustAttrs.aTone, 1));
 
-    const dustMaterial = new THREE.ShaderMaterial({
+    const dustMaterial = new ShaderMaterial({
       uniforms: {
         uTime: { value: 0 },
         uPixelRatio: { value: pixelRatio },
-        uMouse: { value: new THREE.Vector2(0, 0) },
+        uMouse: { value: new Vector2(0, 0) },
         uReducedMotion: { value: prefersReducedMotion ? 1 : 0 },
       },
       vertexShader: DUST_VERTEX_SHADER,
       fragmentShader: DUST_FRAGMENT_SHADER,
       transparent: true,
       depthWrite: false,
-      blending: THREE.AdditiveBlending,
+      blending: AdditiveBlending,
     });
 
-    const dustPoints = new THREE.Points(dustGeometry, dustMaterial);
+    const dustPoints = new Points(dustGeometry, dustMaterial);
     dustPoints.frustumCulled = false;
     scene.add(dustPoints);
 
@@ -636,7 +663,8 @@ export function CosmicParticleCanvas() {
       const height = window.innerHeight;
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
-      const nextRatio = isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2);
+      const nextRatio =
+        isSoftwareGl || width < 768 ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
       renderer.setPixelRatio(nextRatio);
       renderer.setSize(width, height);
       material.uniforms.uPixelRatio.value = nextRatio;
@@ -645,37 +673,36 @@ export function CosmicParticleCanvas() {
     };
 
     let contextLost = false;
-    const handleContextLost = (e: Event) => {
-      e.preventDefault();
-      contextLost = true;
-    };
-    const handleContextRestored = () => {
-      contextLost = false;
-      scheduleNextFrame();
-    };
-
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    window.addEventListener('pointermove', handlePointerMove, { passive: true });
-    window.addEventListener('resize', handleResize, { passive: true });
-    canvasEl.addEventListener('webglcontextlost', handleContextLost, false);
-    canvasEl.addEventListener('webglcontextrestored', handleContextRestored, false);
-
-    // Software-WebGL-safe draw pacing per threejs/SKILL.md
+    let isInViewport = true;
+    let isTabVisible = document.visibilityState !== 'hidden';
     let disposed = false;
     let rafId = 0;
     let timerId = 0;
     let lastTime = performance.now();
     let elapsed = 0;
 
+    const cancelScheduledFrame = () => {
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      if (timerId) {
+        window.clearTimeout(timerId);
+        timerId = 0;
+      }
+    };
+
+    const isPaused = () => disposed || contextLost || !isInViewport || !isTabVisible;
+
     const afterDraw = (next: () => void) => {
-      if (disposed) return;
+      if (isPaused()) return;
       const gl = renderer.getContext() as WebGL2RenderingContext;
       if (typeof gl.fenceSync === 'function') {
         const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
         if (sync) {
           gl.flush();
           const poll = () => {
-            if (disposed) {
+            if (isPaused()) {
               gl.deleteSync(sync);
               return;
             }
@@ -695,7 +722,7 @@ export function CosmicParticleCanvas() {
     };
 
     const scheduleNextFrame = () => {
-      if (disposed || contextLost) return;
+      if (isPaused()) return;
       if (isSoftwareGl) {
         afterDraw(tick);
       } else {
@@ -703,52 +730,102 @@ export function CosmicParticleCanvas() {
       }
     };
 
+    const resumeLoop = () => {
+      if (isPaused()) return;
+      cancelScheduledFrame();
+      lastTime = performance.now();
+      scheduleNextFrame();
+    };
+
+    const handleContextLost = (e: Event) => {
+      e.preventDefault();
+      contextLost = true;
+      cancelScheduledFrame();
+    };
+    const handleContextRestored = () => {
+      contextLost = false;
+      resumeLoop();
+    };
+    const handleVisibilityChange = () => {
+      isTabVisible = document.visibilityState !== 'hidden';
+      if (!isTabVisible) {
+        cancelScheduledFrame();
+      } else {
+        resumeLoop();
+      }
+    };
+
+    let observer: IntersectionObserver | null = null;
+    if (typeof IntersectionObserver !== 'undefined') {
+      observer = new IntersectionObserver(
+        (entries) => {
+          const entry = entries[0];
+          isInViewport = entry ? entry.isIntersecting : true;
+          if (!isInViewport) {
+            cancelScheduledFrame();
+          } else {
+            resumeLoop();
+          }
+        },
+        { threshold: 0 }
+      );
+      observer.observe(container);
+    }
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('pointermove', handlePointerMove, { passive: true });
+    window.addEventListener('resize', handleResize, { passive: true });
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    canvasEl.addEventListener('webglcontextlost', handleContextLost, false);
+    canvasEl.addEventListener('webglcontextrestored', handleContextRestored, false);
+
     const tick = () => {
-      if (disposed || contextLost) return;
+      if (isPaused()) return;
 
       const now = performance.now();
       const dt = Math.min((now - lastTime) / 1000, 0.1);
       lastTime = now;
 
-      if (!document.hidden) {
-        elapsed += dt;
-        const dampLambda = 4.6;
+      elapsed += dt;
+      const dampLambda = 4.6;
 
-        for (let i = 0; i < 5; i++) {
-          currentWeights[i] = THREE.MathUtils.damp(
-            currentWeights[i],
-            targetWeights[i],
-            dampLambda,
-            dt
-          );
-        }
-
-        // Normalize damped weights so total stays 1.0
-        const sum =
-          currentWeights[0] +
-          currentWeights[1] +
-          currentWeights[2] +
-          currentWeights[3] +
-          currentWeights[4];
-        const invSum = sum > 0.0001 ? 1 / sum : 1;
-
-        material.uniforms.uTime.value = elapsed;
-        material.uniforms.uWeights0.value.set(
-          currentWeights[0] * invSum,
-          currentWeights[1] * invSum,
-          currentWeights[2] * invSum,
-          currentWeights[3] * invSum
+      for (let i = 0; i < 5; i++) {
+        currentWeights[i] = MathUtils.damp(
+          currentWeights[i],
+          targetWeights[i],
+          dampLambda,
+          dt
         );
-        material.uniforms.uWeightGalaxy.value = currentWeights[4] * invSum;
+      }
 
-        currentMouse.x = THREE.MathUtils.damp(currentMouse.x, targetMouse.x, 3.2, dt);
-        currentMouse.y = THREE.MathUtils.damp(currentMouse.y, targetMouse.y, 3.2, dt);
-        material.uniforms.uMouse.value.set(currentMouse.x, currentMouse.y);
+      // Normalize damped weights so total stays 1.0
+      const sum =
+        currentWeights[0] +
+        currentWeights[1] +
+        currentWeights[2] +
+        currentWeights[3] +
+        currentWeights[4];
+      const invSum = sum > 0.0001 ? 1 / sum : 1;
 
-        dustMaterial.uniforms.uTime.value = elapsed;
-        dustMaterial.uniforms.uMouse.value.set(currentMouse.x, currentMouse.y);
+      material.uniforms.uTime.value = elapsed;
+      material.uniforms.uWeights0.value.set(
+        currentWeights[0] * invSum,
+        currentWeights[1] * invSum,
+        currentWeights[2] * invSum,
+        currentWeights[3] * invSum
+      );
+      material.uniforms.uWeightGalaxy.value = currentWeights[4] * invSum;
 
-        renderer.render(scene, camera);
+      currentMouse.x = MathUtils.damp(currentMouse.x, targetMouse.x, 3.2, dt);
+      currentMouse.y = MathUtils.damp(currentMouse.y, targetMouse.y, 3.2, dt);
+      material.uniforms.uMouse.value.set(currentMouse.x, currentMouse.y);
+
+      dustMaterial.uniforms.uTime.value = elapsed;
+      dustMaterial.uniforms.uMouse.value.set(currentMouse.x, currentMouse.y);
+
+      renderer.render(scene, camera);
+      if (canvasEl.style.opacity !== '1') {
+        canvasEl.style.opacity = '1';
       }
 
       scheduleNextFrame();
@@ -758,11 +835,12 @@ export function CosmicParticleCanvas() {
 
     return () => {
       disposed = true;
-      window.cancelAnimationFrame(rafId);
-      window.clearTimeout(timerId);
+      cancelScheduledFrame();
+      observer?.disconnect();
       window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('pointermove', handlePointerMove);
       window.removeEventListener('resize', handleResize);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
       canvasEl.removeEventListener('webglcontextlost', handleContextLost);
       canvasEl.removeEventListener('webglcontextrestored', handleContextRestored);
 

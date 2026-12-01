@@ -1,7 +1,9 @@
 import { GoogleGenAI, ThinkingLevel } from '@google/genai';
 import type { GenerateContentResponse } from '@google/genai';
 
-const ANG_SYSTEM_INSTRUCTION = `You are the ANG Digital Agency Strategy Consultant — an expert digital strategist representing ANG Digital Agency (agency.alnibras.pk), a proud partner of Al Nibras Group.
+const MAX_BODY_BYTES = 32_768;
+
+const ANG_SYSTEM_INSTRUCTION = `You are the ANG Digital Agency Strategy Consultant — an expert digital strategist representing ANG Digital Agency (https://agency.alnibras.pk), part of Al Nibras Group (https://alnibras.pk), headquartered in Lahore, Pakistan and serving Pakistan, UAE, Saudi Arabia, GCC, and international clients.
 
 Your expertise spans ANG's five core service pillars:
 1. Website Design & Development (UI/UX, responsive architecture, landing pages, speed & conversion optimization, CMS maintenance)
@@ -14,7 +16,7 @@ Agency principles:
 - "Good marketing is more than being seen. It is about being understood, trusted, and chosen."
 - Clarity before execution: define goals, audience, and measurable milestones before committing budget.
 - Process: 01. Discover -> 02. Strategize -> 03. Execute -> 04. Optimize.
-- Contact: hello@angdigital.com | agency.alnibras.pk
+- Website: https://agency.alnibras.pk | Parent Group: Al Nibras Group (https://alnibras.pk) | Official Facebook: @ANG.digital.agency
 
 When responding to prospective clients:
 - Give concrete, actionable, structured recommendations tailored to their business, industry, and timeline.
@@ -26,30 +28,93 @@ interface ClientChatTurn {
   content: string;
 }
 
+function sanitizeText(value: unknown, maxLen: number): string {
+  if (typeof value !== 'string') return '';
+  return value.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim().slice(0, maxLen);
+}
+
+function methodNotAllowed(): Response {
+  return Response.json(
+    { error: 'Method not allowed. Use POST.' },
+    {
+      status: 405,
+      headers: { Allow: 'POST', 'Cache-Control': 'no-store' },
+    }
+  );
+}
+
+export const GET = methodNotAllowed;
+export const PUT = methodNotAllowed;
+export const PATCH = methodNotAllowed;
+export const DELETE = methodNotAllowed;
+
 export async function POST(request: Request): Promise<Response> {
-  const apiKey = process.env.GEMINI_API_KEY;
+  const contentType = request.headers.get('content-type') || '';
+  if (!contentType.toLowerCase().includes('application/json')) {
+    return Response.json(
+      { error: 'Content-Type must be application/json.' },
+      { status: 415, headers: { 'Cache-Control': 'no-store' } }
+    );
+  }
+
+  const runtimeProcess = (
+    globalThis as unknown as {
+      process?: { env?: Record<string, string | undefined> };
+    }
+  ).process;
+  const apiKey = runtimeProcess?.env?.GEMINI_API_KEY;
   if (!apiKey) {
     return Response.json(
-      { error: 'GEMINI_API_KEY is not configured in Vercel environment variables.' },
-      { status: 500 }
+      { error: 'Strategy assistant is temporarily unavailable. Please try again later.' },
+      { status: 503, headers: { 'Cache-Control': 'no-store' } }
+    );
+  }
+
+  let rawBody = '';
+  try {
+    rawBody = await request.text();
+  } catch {
+    return Response.json(
+      { error: 'Unable to read request payload.' },
+      { status: 400, headers: { 'Cache-Control': 'no-store' } }
+    );
+  }
+
+  if (new TextEncoder().encode(rawBody).byteLength > MAX_BODY_BYTES) {
+    return Response.json(
+      { error: 'Request payload is too large.' },
+      { status: 413, headers: { 'Cache-Control': 'no-store' } }
     );
   }
 
   let body: Record<string, unknown>;
   try {
-    body = (await request.json()) as Record<string, unknown>;
+    const parsed: unknown = JSON.parse(rawBody);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      throw new Error('Invalid object');
+    }
+    body = parsed as Record<string, unknown>;
   } catch {
-    return Response.json({ error: 'Invalid JSON request payload.' }, { status: 400 });
+    return Response.json(
+      { error: 'Invalid JSON request payload.' },
+      { status: 400, headers: { 'Cache-Control': 'no-store' } }
+    );
   }
 
-  const message = typeof body?.message === 'string' ? body.message.trim() : '';
-  const mode = body?.mode === 'deep' ? 'deep' : 'fast';
-  const language = body?.language === 'ar' ? 'ar' : 'en';
-  const serviceContext =
-    typeof body?.serviceContext === 'string'
-      ? body.serviceContext.trim().slice(0, 120)
-      : '';
-  const history: ClientChatTurn[] = Array.isArray(body?.history)
+  const rawMessage = typeof body.message === 'string' ? body.message : '';
+  if (rawMessage.trim().length > 4000) {
+    return Response.json(
+      { error: 'Message is too long. Please keep prompts under 4,000 characters.' },
+      { status: 400, headers: { 'Cache-Control': 'no-store' } }
+    );
+  }
+
+  const message = sanitizeText(rawMessage, 4000);
+  const mode = body.mode === 'deep' ? 'deep' : 'fast';
+  const language = body.language === 'ar' ? 'ar' : 'en';
+  const serviceContext = sanitizeText(body.serviceContext, 120);
+
+  const history: ClientChatTurn[] = Array.isArray(body.history)
     ? body.history
         .filter(
           (turn: unknown): turn is ClientChatTurn =>
@@ -62,21 +127,16 @@ export async function POST(request: Request): Promise<Response> {
         )
         .map((turn) => ({
           role: turn.role,
-          content: turn.content.trim().slice(0, 4000),
+          content: sanitizeText(turn.content, 4000),
         }))
+        .filter((turn) => turn.content.length > 0)
         .slice(-16)
     : [];
 
   if (!message) {
     return Response.json(
       { error: 'Please enter a message for the strategy assistant.' },
-      { status: 400 }
-    );
-  }
-  if (message.length > 4000) {
-    return Response.json(
-      { error: 'Message is too long. Please keep prompts under 4,000 characters.' },
-      { status: 400 }
+      { status: 400, headers: { 'Cache-Control': 'no-store' } }
     );
   }
 
@@ -128,12 +188,11 @@ export async function POST(request: Request): Promise<Response> {
           thinkingConfig: { thinkingLevel },
         },
       });
-    } catch (fallbackErr: unknown) {
-      const errMessage =
-        fallbackErr instanceof Error
-          ? fallbackErr.message
-          : 'Unable to reach Gemini strategy assistant.';
-      return Response.json({ error: errMessage }, { status: 502 });
+    } catch {
+      return Response.json(
+        { error: 'Unable to reach the strategy assistant right now. Please try again shortly.' },
+        { status: 502, headers: { 'Cache-Control': 'no-store' } }
+      );
     }
   }
 
@@ -155,11 +214,14 @@ export async function POST(request: Request): Promise<Response> {
           }
         }
         controller.enqueue(encoder.encode(`data: ${JSON.stringify({ type: 'done' })}\n\n`));
-      } catch (err: unknown) {
-        const errMessage =
-          err instanceof Error ? err.message : 'Stream interrupted while generating response.';
+      } catch {
         controller.enqueue(
-          encoder.encode(`data: ${JSON.stringify({ type: 'error', error: errMessage })}\n\n`)
+          encoder.encode(
+            `data: ${JSON.stringify({
+              type: 'error',
+              error: 'Response stream was interrupted. Please retry your request.',
+            })}\n\n`
+          )
         );
       } finally {
         controller.close();

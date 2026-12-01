@@ -1,3 +1,5 @@
+const MAX_BODY_BYTES = 16_384;
+
 const ALLOWED_SERVICES = new Set([
   'Website Design & Development',
   'SEO & Content Strategy',
@@ -7,20 +9,71 @@ const ALLOWED_SERVICES = new Set([
   'Multiple Services / Strategy',
 ]);
 
+function sanitizeInput(value: unknown, maxLen: number): string {
+  if (typeof value !== 'string') return '';
+  return value.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim().slice(0, maxLen);
+}
+
+function methodNotAllowed(): Response {
+  return Response.json(
+    { error: 'Method not allowed. Use POST.' },
+    {
+      status: 405,
+      headers: { Allow: 'POST', 'Cache-Control': 'no-store' },
+    }
+  );
+}
+
+export const GET = methodNotAllowed;
+export const PUT = methodNotAllowed;
+export const PATCH = methodNotAllowed;
+export const DELETE = methodNotAllowed;
+
 export async function POST(request: Request): Promise<Response> {
-  let body: Record<string, unknown>;
-  try {
-    body = (await request.json()) as Record<string, unknown>;
-  } catch {
-    return Response.json({ error: 'Invalid JSON request payload.' }, { status: 400 });
+  const contentType = request.headers.get('content-type') || '';
+  if (!contentType.toLowerCase().includes('application/json')) {
+    return Response.json(
+      { error: 'Content-Type must be application/json.' },
+      { status: 415, headers: { 'Cache-Control': 'no-store' } }
+    );
   }
 
-  const fullName = typeof body?.fullName === 'string' ? body.fullName.trim() : '';
-  const email = typeof body?.email === 'string' ? body.email.trim() : '';
-  const businessName =
-    typeof body?.businessName === 'string' ? body.businessName.trim() : '';
-  const service = typeof body?.service === 'string' ? body.service.trim() : '';
-  const details = typeof body?.details === 'string' ? body.details.trim() : '';
+  let rawBody = '';
+  try {
+    rawBody = await request.text();
+  } catch {
+    return Response.json(
+      { error: 'Unable to read request payload.' },
+      { status: 400, headers: { 'Cache-Control': 'no-store' } }
+    );
+  }
+
+  if (new TextEncoder().encode(rawBody).byteLength > MAX_BODY_BYTES) {
+    return Response.json(
+      { error: 'Request payload is too large.' },
+      { status: 413, headers: { 'Cache-Control': 'no-store' } }
+    );
+  }
+
+  let body: Record<string, unknown>;
+  try {
+    const parsed: unknown = JSON.parse(rawBody);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      throw new Error('Invalid object');
+    }
+    body = parsed as Record<string, unknown>;
+  } catch {
+    return Response.json(
+      { error: 'Invalid JSON request payload.' },
+      { status: 400, headers: { 'Cache-Control': 'no-store' } }
+    );
+  }
+
+  const fullName = sanitizeInput(body.fullName, 121);
+  const email = sanitizeInput(body.email, 181).toLowerCase();
+  const businessName = sanitizeInput(body.businessName, 121);
+  const service = sanitizeInput(body.service, 80);
+  const details = sanitizeInput(body.details, 3001);
 
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   if (
@@ -38,7 +91,7 @@ export async function POST(request: Request): Promise<Response> {
         error:
           'Please provide a valid name (2–120 chars), email address, supported service selection, and project details (10–3000 chars).',
       },
-      { status: 400 }
+      { status: 400, headers: { 'Cache-Control': 'no-store' } }
     );
   }
 
@@ -49,6 +102,6 @@ export async function POST(request: Request): Promise<Response> {
       referenceId,
       message: `Enquiry received for ${service}. Our team at ANG Digital Agency will respond to ${email} shortly.`,
     },
-    { status: 200 }
+    { status: 200, headers: { 'Cache-Control': 'no-store' } }
   );
 }

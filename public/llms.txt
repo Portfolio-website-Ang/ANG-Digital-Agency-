@@ -1,0 +1,34 @@
+# ANG Digital Agency
+
+> ANG Digital Agency (https://agency.alnibras.pk) is a full-service digital strategy, web engineering, SEO, branding, social media, and performance marketing agency based in Lahore, Pakistan, operating as part of Al Nibras Group (https://alnibras.pk) and serving clients across Pakistan, the UAE, Saudi Arabia, and worldwide in English and Arabic.
+
+## Organization & Leadership
+- **Agency Name:** ANG Digital Agency
+- **Official Website:** https://agency.alnibras.pk
+- **Parent Organization:** Al Nibras Group (https://alnibras.pk)
+- **Founder:** Syed Muhammad Faizan Gillani
+- **Headquarters:** Lahore, Pakistan
+- **Regions Served:** Pakistan, United Arab Emirates (UAE), Saudi Arabia (KSA / GCC), and international markets worldwide
+- **Languages:** English (EN) & Modern Standard Arabic (AR)
+- **Project Enquiries:** https://agency.alnibras.pk/#contact
+- **Official Facebook:** https://www.facebook.com/ANG.digital.agency
+
+## Core Services
+- **Website Design & Development:** UI/UX and responsive architecture, business and conversion landing pages, speed and usability optimization, CMS setup, and ongoing maintenance.
+- **SEO & Content Strategy:** Keyword and competitor research, technical and on-page SEO, local SEO optimization, and content planning and optimization.
+- **Social Media Management:** Social media strategy, content calendars and copy, creative posts and short videos, community engagement, and monthly reporting.
+- **Branding & Creative Design:** Brand strategy and positioning, logo and visual identity systems, comprehensive brand guidelines, and digital and print collateral.
+- **Performance Marketing:** Meta and Google Ads management, audience and funnel strategy, creative and copy testing, and conversion tracking and reporting.
+
+## Interactive Strategy AI
+- **Gemini Strategy AI Assistant:** Built-in bilingual (EN/AR) digital strategy consultant available directly on https://agency.alnibras.pk to help founders and marketing leaders scope web, SEO, branding, and paid acquisition roadmaps before kickoff.
+
+## Selected Concept Directions
+- **Business Website Experience:** Conversion-focused corporate web architecture engineered for messaging clarity, fast responsive performance, and qualified enquiry capture.
+- **Campaign Identity Direction:** Unified visual identity, typography system, executive collateral, and cross-channel social/paid creative kit.
+
+## Reference Links
+- [Full Agency Documentation for LLMs](https://agency.alnibras.pk/llms-full.txt)
+- [XML Sitemap](https://agency.alnibras.pk/sitemap.xml)
+- [Al Nibras Group](https://alnibras.pk)
+- [ANG Digital Agency on Facebook](https://www.facebook.com/ANG.digital.agency)

@@ -116,7 +116,7 @@ export function ContactAndPortal({
   return (
     <section
       id="contact"
-      className="bg-ang-section-alt relative overflow-hidden border-t border-white/[0.08] py-24 text-white"
+      className="bg-ang-section-alt ang-below-fold relative overflow-hidden border-t border-white/[0.08] py-24 text-white"
     >
       <div
         className="pointer-events-none absolute inset-x-0 top-0 h-80 opacity-45"
@@ -146,14 +146,15 @@ export function ContactAndPortal({
               <div className="mt-10 space-y-6 border-t border-white/10 pt-8">
                 <div>
                   <p className="text-xs font-bold tracking-widest text-slate-400 uppercase">
-                    {copy.contact.directEmailLabel}
+                    {language === 'ar' ? 'الموقع الرسمي' : 'Official Website'}
                   </p>
                   <a
-                    href={`mailto:${AGENCY_CONTACT.email}`}
-                    className="mt-1.5 inline-block text-lg font-bold text-white transition-colors hover:text-amber-300"
+                    href={AGENCY_CONTACT.website}
+                    className="mt-1.5 inline-flex items-center gap-1.5 text-lg font-bold text-white transition-colors hover:text-amber-300"
                     dir="ltr"
                   >
-                    {AGENCY_CONTACT.email}
+                    <span>{AGENCY_CONTACT.websiteLabel}</span>
+                    <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
                   </a>
                 </div>
 
@@ -185,7 +186,15 @@ export function ContactAndPortal({
                     {copy.contact.allianceLabel}
                   </p>
                   <p className="mt-1.5 text-sm font-medium text-slate-300">
-                    {copy.contact.allianceValue}
+                    <a
+                      href={AGENCY_CONTACT.parentUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-slate-200 underline-offset-4 transition-colors hover:text-[#35c2ee] hover:underline"
+                    >
+                      {AGENCY_CONTACT.partnerName}
+                    </a>{' '}
+                    · {AGENCY_CONTACT.headquarters}
                   </p>
                 </div>
               </div>
@@ -195,7 +204,9 @@ export function ContactAndPortal({
               <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl border border-white/10 bg-[#050914]">
                 <img
                   src={AGENCY_CONTACT.loginBannerImage}
-                  alt="ANG Digital Agency — Elevating Brands. Inspiring Growth."
+                  alt="ANG Digital Agency — Strategy, Web Engineering & Growth Marketing, Part of Al Nibras Group"
+                  width={1200}
+                  height={675}
                   referrerPolicy="no-referrer"
                   loading="lazy"
                   decoding="async"
